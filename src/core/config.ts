@@ -7,7 +7,7 @@ const checks = z.strictObject({
   passiveEnabled: z.boolean().default(true),
   activeEnabled: z.boolean().default(true),
   minimumRelevance: fraction.default(0.6),
-  activationThreshold: fraction.default(0.7),
+  activationThreshold: fraction.optional(),
   maxVoicesPerEvent: z.number().int().min(0).max(2).default(2),
   maxVoicesPerTurn: z.number().int().min(0).max(3).default(3),
   cooldownTurns: z.number().int().min(0).max(50).default(2),

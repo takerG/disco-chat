@@ -1,12 +1,15 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-commands/types'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type { PropsHooks, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { ISessions, SessionEventSource } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { ConversationNodeDefinition } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { ChatNode } from '@deepseek-ai/dsh-client-ui-chat/client'
 import { createElement as h, Fragment, useEffect, useState } from 'react'
 import { isVoiceMessage, type VoiceMessage } from '../message.js'
 import { VoiceCard } from './card.js'
+import { resetWatermark } from './reset.js'
 
 export { VoiceCard } from './card.js'
 
@@ -73,16 +76,32 @@ function VoiceAnchorView({ sessionId, seq }: VoiceAnchorProps) {
   return h(Fragment, null, messages.map(message => h(VoiceCard, { key: message.id, message })))
 }
 
-function VoiceNode({ node, voiceSessionId }: PropsRuntime<'conversation.chat.node', 'inner-voices'> & { voiceSessionId: string }) {
+type ResetHooks = { voiceReset: ReturnType<typeof resetWatermark> }
+type NodeProps = PropsRuntime<'conversation.chat.node', 'inner-voices'> & PropsHooks<ResetHooks> & { voiceSessionId: string }
+
+function VoiceNode({ node, voiceSessionId, useVoiceReset }: NodeProps) {
+  if (useVoiceReset(through => node.data.seq <= through)) return null
   return h(VoiceAnchorView, { key: voiceSessionId + ':' + node.data.seq, sessionId: voiceSessionId, seq: node.data.seq })
 }
 
-export const inject = ['uiConversation', 'slots']
+export const inject = ['uiConversation', 'slots', 'sessions']
 
-export function apply(ctx: Context): void {
+// DSH uses separate Cordis contexts for the browser's ISessions and the host's SessionStore.
+export function apply(ctx: Omit<Context, 'sessions'> & { sessions: ISessions }): void {
+  const resets = new WeakMap<SessionEventSource, ReturnType<typeof resetWatermark>>()
+
   ctx.effect(() => ctx.uiConversation.events.register(voiceDefinition), 'inner-voices: timeline anchors')
   ctx.slots.inject('conversation.chat.node', () => ctx.slots.register({
     name: 'conversation.chat.node', key: kind,
-    inject: (sessionId) => ({ voiceSessionId: String(sessionId) }),
+    inject: (sessionId) => {
+      const binding = ctx.sessions.binding(sessionId)
+      if (!binding) throw new Error('Inner Voices requires a session-bound Chat node')
+      let reset = resets.get(binding.eventSource)
+      if (!reset) {
+        reset = resetWatermark(binding.eventSource)
+        resets.set(binding.eventSource, reset)
+      }
+      return { voiceSessionId: String(sessionId), hooks: { voiceReset: reset } }
+    },
   }, VoiceNode))
 }

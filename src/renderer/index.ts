@@ -8,6 +8,8 @@ import { createElement as h, Fragment, useEffect, useState } from 'react'
 import { isVoiceMessage, type VoiceMessage } from '../message.js'
 import { VoiceCard } from './card.js'
 
+export { VoiceCard } from './card.js'
+
 const kind = 'inner-voices'
 
 interface VoiceAnchor {

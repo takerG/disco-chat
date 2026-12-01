@@ -1,0 +1,31 @@
+# dsh web --patch /absolute/path/to/examples/config.yaml
+- id: inner-voices
+  config:
+    enabled: true
+    locale: auto
+    triggers:
+      userMessage: true
+    checks:
+      passiveEnabled: true
+      activeEnabled: true
+      minimumRelevance: 0.60
+      activationThreshold: 0.70
+      maxVoicesPerEvent: 2
+      maxVoicesPerTurn: 3
+      cooldownTurns: 2
+      randomNoise: 0.05
+    generation:
+      maxOutputTokens: 500
+      timeoutMs: 8000
+      maxExtraCallsPerTurn: 2
+    voices:
+      logic:
+        enabled: true
+        level: 5
+    appearance:
+      showPortrait: true
+      showCheckResult: true
+      showScore: false
+      compactMode: false
+    debug:
+      enabled: false

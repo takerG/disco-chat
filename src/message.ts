@@ -16,6 +16,7 @@ export interface VoiceMessage {
   }
   content: string
   createdAt: number
+  locale?: 'auto' | 'zh' | 'en'
   visual?: {
     name: string
     displayName: string
@@ -44,6 +45,7 @@ export function isVoiceMessage(value: unknown): value is VoiceMessage {
     && typeof value.sessionId === 'string' && typeof value.triggerEventId === 'string'
     && typeof value.voiceId === 'string' && value.voiceId.length > 0
     && typeof value.content === 'string' && value.content.trim().length > 0
+    && (value.locale === undefined || value.locale === 'auto' || value.locale === 'zh' || value.locale === 'en')
     && typeof value.createdAt === 'number' && Number.isFinite(value.createdAt)
     && (value.turn === undefined || Number.isSafeInteger(value.turn))
     && (value.turnId === undefined || typeof value.turnId === 'string')

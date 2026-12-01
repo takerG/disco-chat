@@ -2,7 +2,16 @@ import { createElement as h } from 'react'
 import type { VoiceMessage } from '../message.js'
 import logicPortrait from '../../assets/portraits/logic.jpg'
 
-const portraits: Readonly<Record<string, string>> = { logic: logicPortrait }
+import intuitionPortrait from '../../assets/portraits/intuition.jpg'
+import ambitionPortrait from '../../assets/portraits/ambition.jpg'
+import vigilancePortrait from '../../assets/portraits/vigilance.jpg'
+import empathyPortrait from '../../assets/portraits/empathy.jpg'
+import volitionPortrait from '../../assets/portraits/volition.jpg'
+
+const portraits = new Map([
+  ['logic', logicPortrait], ['intuition', intuitionPortrait], ['ambition', ambitionPortrait],
+  ['vigilance', vigilancePortrait], ['empathy', empathyPortrait], ['volition', volitionPortrait],
+])
 
 export function VoiceCard({ message }: { message: VoiceMessage }) {
   const visual = message.visual ?? {
@@ -13,10 +22,14 @@ export function VoiceCard({ message }: { message: VoiceMessage }) {
   const appearance = message.appearance ?? {}
   const title = visual.name === visual.displayName
     ? visual.name : visual.name + ' · ' + visual.displayName
-  const portrait = portraits[visual.portrait ?? message.voiceId]
+  const portrait = portraits.get(visual.portrait ?? message.voiceId)
   const portraitSize = appearance.compactMode ? 32 : 52
   const portraitStyle = { width: portraitSize, height: portraitSize, borderRadius: 4, flexShrink: 0 }
-  const checkType = message.check.type === 'active' ? '主动检定' : '被动检定'
+  const language = message.locale && message.locale !== 'auto' ? message.locale : globalThis.navigator?.language
+  const english = language?.toLowerCase().startsWith('en') ?? false
+  const checkType = message.check.type === 'active'
+    ? (english ? 'Active check' : '主动检定') : (english ? 'Passive check' : '被动检定')
+  const result = message.check.success ? (english ? 'Success' : '成功') : (english ? 'Failure' : '失败')
   const score = appearance.showScore && message.check.score !== undefined
     ? ' · ' + message.check.score.toFixed(2) : ''
   return h('article', {
@@ -35,6 +48,6 @@ export function VoiceCard({ message }: { message: VoiceMessage }) {
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
       h('strong', null, title),
       appearance.showCheckResult === false ? null
-        : h('small', { style: { opacity: 0.78 } }, checkType + (message.check.success ? ' · 成功' : ' · 失败') + score)),
+        : h('small', { style: { opacity: 0.78 } }, checkType + ' · ' + result + score)),
     h('p', { 'data-inner-voice-content': '', style: { margin: '4px 0 0', whiteSpace: 'pre-wrap', lineHeight: 1.5 } }, message.content)))
 }

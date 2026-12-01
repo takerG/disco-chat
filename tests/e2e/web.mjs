@@ -1,118 +1,272 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
-import { createServer } from 'node:http'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { hostReply, startProvider, viewpoints } from './provider.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
-const world = await mkdtemp(join(tmpdir(), 'inner-voices-web-'))
 const cli = process.env.DSH_BIN || 'dsh'
-const hostReply = 'The main assistant has completed its response.'
-const provider = createServer(async (request, response) => {
-  const chunks = []
-  for await (const chunk of request) chunks.push(chunk)
-  const data = JSON.parse(Buffer.concat(chunks))
-  const text = data.tools?.length ? hostReply : 'Architecture review'
-  const events = [
-    { type: 'message_start', message: { id: 'local-fixture', model: 'local-fixture', usage: { input_tokens: 3, output_tokens: 0 } } },
-    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } },
-    { type: 'content_block_stop', index: 0 },
-    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 10 } },
-    { type: 'message_stop' },
-  ]
-  response.writeHead(200, { 'content-type': 'text/event-stream' })
-  response.end(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join(''))
-})
-
+const world = await mkdtemp(join(tmpdir(), 'inner-voices-web-'))
+const provider = await startProvider()
+const env = {
+  PATH: process.env.PATH, HOME: process.env.HOME,
+  DSH_HOME: join(world, '.dsh'), DSH_AGENTS_HOME: join(world, '.agents'), DSH_TELEMETRY_DISABLED: '1',
+  DEEPSEEK_API_KEY: 'local-test-only', DEEPSEEK_BASE_URL: provider.origin,
+}
+const overlay = join(world, 'workspace.json')
+const errors = []
 let child
-let page
 let browser
+let page
+
 function waitForWeb(proc) {
-  return new Promise((resolveReady, reject) => {
+  return new Promise((ready, fail) => {
     let output = ''
-    const timer = setTimeout(() => reject(new Error('DSH startup timed out')), 90000)
+    const timer = setTimeout(() => fail(new Error('DSH startup timed out')), 90000)
     const read = chunk => {
       output += chunk.toString()
       const match = /dsh web: (http:\/\/[^\s]+)/.exec(output)
       if (match) {
         clearTimeout(timer)
-        resolveReady(match[1])
+        ready(match[1])
       }
     }
     proc.stdout.on('data', read)
     proc.stderr.on('data', read)
-    proc.once('error', error => { clearTimeout(timer); reject(error) })
+    proc.once('error', error => { clearTimeout(timer); fail(error) })
     proc.once('exit', code => {
       clearTimeout(timer)
-      reject(new Error('DSH exited (' + code + '): ' + output.replace(/token=[^\s]+/g, '[redacted]').slice(-3500)))
+      fail(new Error('DSH exited (' + code + '): ' + output.replace(/token=[^\s]+/g, '[redacted]').slice(-3500)))
     })
   })
 }
-try {
-  await new Promise(resolveListen => provider.listen(0, '127.0.0.1', resolveListen))
-  const env = {
-    PATH: process.env.PATH, HOME: process.env.HOME,
-    DSH_HOME: join(world, '.dsh'), DSH_AGENTS_HOME: join(world, '.agents'), DSH_TELEMETRY_DISABLED: '1',
-    DEEPSEEK_API_KEY: 'local-test-only', DEEPSEEK_BASE_URL: 'http://127.0.0.1:' + provider.address().port,
+
+async function boot() {
+  child = spawn(cli, ['web', '--patch', overlay, '--no-open', '--port', '0'], {
+    env, cwd: world, stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  const url = await waitForWeb(child)
+  await page.goto(url)
+  return url
+}
+
+async function stop() {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return
+  const closed = new Promise(ok => child.once('close', ok))
+  child.kill('SIGTERM')
+  const force = setTimeout(() => child.kill('SIGKILL'), 5000)
+  await closed
+  clearTimeout(force)
+}
+
+async function until(assertion, message) {
+  const deadline = Date.now() + 15000
+  while (Date.now() < deadline) {
+    if (await assertion()) return
+    await delay(50)
   }
-  const tarball = process.env.DSH_TARBALL || join(world, execFileSync('npm', ['pack', '--silent', '--pack-destination', world], { cwd: project, encoding: 'utf8' }).trim().split('\n').at(-1))
-  execFileSync(cli, ['plugin', '--profile', 'web', 'add', resolve(tarball)], { env, cwd: world, timeout: 180000, stdio: 'pipe' })
-  const overlay = join(world, 'workspace.json')
+  assert.fail(message)
+}
+
+const conversation = () => page.locator('[data-conversation-session]:visible').first()
+const input = () => conversation().locator('[data-composer-input][contenteditable="true"]:visible').first()
+const cards = () => page.locator('[data-inner-voice]')
+const hostReplies = () => page.locator('p').filter({ hasText: hostReply })
+const auxiliaryCalls = () => provider.calls.filter(call => call.kind === 'route' || call.kind === 'generate')
+
+async function submit(text) {
+  // Workspace creation and the Lexical editor bind asynchronously on first launch.
+  // A rendered editor alone does not guarantee React has admitted its draft.
+  const editor = input()
+  const send = conversation().getByRole('button', { name: 'Send message', exact: true })
+  await editor.waitFor()
+  await until(async () => {
+    if ((await editor.textContent()) !== text) await editor.fill(text)
+    return (await editor.textContent()) === text && await send.isVisible() && await send.isEnabled()
+  }, 'the bound DSH composer must admit the draft before sending')
+  await send.click()
+}
+
+async function command(text) {
+  const settled = page.locator('[data-chat-flow-kind="command"] [data-state="ok"]')
+  const oldCount = await settled.count()
+  await submit('/voices ' + text)
+  await until(async () => await settled.count() > oldCount, 'command must settle successfully: ' + text)
+  return settled.last().textContent()
+}
+
+async function say(text) {
+  const previous = await hostReplies().count()
+  await submit(text)
+  await until(async () => await hostReplies().count() === previous + 1, 'main assistant must finish its turn')
+}
+
+async function voice(voiceId, content, check) {
+  const card = page.locator('[data-inner-voice="' + voiceId + '"]').filter({ hasText: content })
+  await card.waitFor()
+  assert.equal(await card.locator('[data-inner-voice-content]').innerText(), content)
+  assert.match(await card.innerText(), check)
+  await until(() => card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0), 'portrait must decode')
+  assert.equal(await card.count(), 1)
+  assert.ok(await card.evaluate(el => {
+    const rect = el.getBoundingClientRect()
+    return rect.width > 0 && rect.height > 0 && !el.closest('[data-turn-process-hidden="true"]')
+  }), 'voice must be outside the collapsed work details')
+  return card
+}
+
+try {
+  const pack = process.env.DSH_TARBALL || join(world, execFileSync('npm', ['pack', '--silent', '--pack-destination', world], {
+    cwd: project, encoding: 'utf8',
+  }).trim().split('\n').at(-1))
+  execFileSync(cli, ['plugin', '--profile', 'web', 'add', resolve(pack)], {
+    env, cwd: world, timeout: 180000, stdio: 'pipe',
+  })
   await writeFile(overlay, JSON.stringify([{ id: 'workspace-controller', config: { documentsDirectory: join(world, 'Documents') } }]))
-  child = spawn(cli, ['web', '--patch', overlay, '--no-open', '--port', '0'], { env, cwd: world, stdio: ['ignore','pipe','pipe'] })
-  const launchUrl = await waitForWeb(child)
   browser = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {})
   page = await browser.newPage({ locale: 'en-US', viewport: { width: 1440, height: 900 } })
-  const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('response', response => { if (process.env.E2E_DEBUG && response.url().includes('inner-voices/messages')) console.log('voice row',response.status(), response.url().split('?')[0]) })
-  if (process.env.E2E_DEBUG) page.on('console', message => { if (message.type() === 'error' || message.type() === 'warning') console.log('browser:',message.text().slice(0,800)) })
-  await page.goto(launchUrl)
+  const historyReads = []
+  page.on('response', response => {
+    if (new URL(response.url()).pathname === '/api/inner-voices/messages') historyReads.push(response)
+  })
+  await boot()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Choose workspace', exact: true }).getByText('Default workspace', { exact: true }).waitFor()
-  const input = page.locator('[data-composer-input][contenteditable="true"]').first()
-  const prompt = '重构整个架构之前，我们应验证哪些关键假设？'
-  await input.fill(prompt)
-  await input.press('Enter')
-  const card = page.locator('[data-inner-voice="logic"]')
-  const content = card.locator('[data-inner-voice-content]')
-  if (process.env.E2E_DEBUG) {
-    await card.waitFor({ state:'attached', timeout:20000 })
-    console.log('layout', await card.evaluate(el => { const chain=[]; for(let x=el; x; x=x.parentElement) chain.push([x.tagName,x.className,[...x.attributes].filter(a=>a.name.startsWith('data-')).map(a=>a.name+'='+a.value).join(' '),x.getBoundingClientRect().width,x.getBoundingClientRect().height,getComputedStyle(x).display]); return chain }))
-    await page.screenshot({path: join(tmpdir(),'inner-voices-layout-debug.png')})
-  }
-  await card.waitFor({ timeout: 20000 })
-  assert.match(await card.innerText(), /逻辑/)
-  assert.equal(await content.innerText(), '先区分已知事实和等待验证的假设。')
-  assert.ok(await card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0), 'portrait must decode')
-  await page.locator('p').filter({ hasText: hostReply }).waitFor()
-  assert.equal(await card.count(), 1)
-  if (process.env.DSH_SCREENSHOT) {
-    await mkdir(dirname(resolve(process.env.DSH_SCREENSHOT)), { recursive: true })
-    await page.screenshot({ path: resolve(process.env.DSH_SCREENSHOT) })
-  }
+
+  await say('Hello')
+  assert.equal(await cards().count(), 0)
+  assert.equal(auxiliaryCalls().length, 0)
+  await say('重构整个架构之前，我们应验证哪些关键假设？')
+  await voice('logic', viewpoints.logic, /Passive check/)
+  const latest = historyReads.at(-1)
+  assert.ok((await latest.json()).some(row => row.content === viewpoints.logic))
+  const anonymous = await fetch(latest.url(), { redirect: 'manual' })
+  assert.ok([401, 403].includes(anonymous.status), 'history must require a DSH owner cookie')
+  assert.deepEqual(auxiliaryCalls().map(call => call.kind), ['route', 'generate'])
+  console.log('PASS · installation, greeting, passive check, avatar, native assistant')
+
+  await submit('/voices check vigilance 是否应立即删除生产数据库？')
+  await voice('vigilance', viewpoints.vigilance, /Active check/)
+  assert.deepEqual(auxiliaryCalls().map(call => call.kind), ['route', 'generate', 'generate'])
+  const screenshot = resolve(process.env.DSH_SCREENSHOT || join(project, 'test-results', 'inner-voices.png'))
+  await mkdir(dirname(screenshot), { recursive: true })
+  await page.screenshot({ path: screenshot })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const narrowCard = page.locator('[data-inner-voice="logic"]')
+  await narrowCard.scrollIntoViewIfNeeded()
+  await until(() => narrowCard.evaluate(el => {
+    const rect = el.getBoundingClientRect()
+    const text = el.querySelector('[data-inner-voice-content]')
+    const range = document.createRange()
+    range.selectNodeContents(text)
+    return matchMedia('(prefers-color-scheme: dark)').matches
+      && rect.left >= 0 && rect.right <= innerWidth + 1 && rect.width > 100
+      && text.scrollWidth <= text.clientWidth + 1 && range.getClientRects().length >= 2
+  }), 'role text should wrap within the narrow dark viewport')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ colorScheme: null })
   await page.reload()
-  await card.waitFor()
-  assert.equal(await card.count(), 1)
+  await voice('logic', viewpoints.logic, /Passive check/)
+  await voice('vigilance', viewpoints.vigilance, /Active check/)
+  assert.equal(await cards().count(), 2)
+  console.log('PASS · active command and page reload')
+
+  // Save the session title; browser origins change when a new host chooses a free port.
+  const tree = page.getByRole('tree', { name: 'Sessions' })
+  await command('level logic 8')
+  await command('off')
+  await say('现有架构需要怎样的对照实验才能验证收益？')
+  assert.equal(auxiliaryCalls().length, 3)
+  const originalSession = await page.locator('[data-conversation-session]').getAttribute('data-conversation-session')
+  await page.goto('about:blank')
+  await stop()
+  await boot()
+  const row = tree.getByText('Architecture review', { exact: true }).first()
+  await row.click()
+  await voice('logic', viewpoints.logic, /Passive check/)
+  await voice('vigilance', viewpoints.vigilance, /Active check/)
+  assert.equal(await page.locator('[data-conversation-session]').getAttribute('data-conversation-session'), originalSession)
+  const status = await command('status')
+  assert.match(status, /logic[^\n]{0,45}8/i)
+  assert.match(status, /(?:off|关闭|禁用)/i)
+  await say('如果修改架构，现在有哪些取舍需要权衡？')
+  assert.equal(auxiliaryCalls().length, 3)
+  console.log('PASS · durable role history and persisted off switch after a host restart')
+
+  await page.getByRole('button', { name: 'New session', exact: true }).first().click()
+  await until(async () => {
+    const active = await page.locator('[data-conversation-session]').getAttribute('data-conversation-session')
+    return active && active !== originalSession
+  }, 'a fresh session must be selected')
+  await say('现有系统要改为分布式架构，怎样验证实际瓶颈？')
+  await voice('logic', viewpoints.logic, /Passive check/)
+  assert.equal(await cards().count(), 1)
+  assert.equal(auxiliaryCalls().length, 5)
+  console.log('PASS · another session defaults to enabled and cannot see prior voices')
+
+  provider.hold()
+  await submit('如何评估新架构对故障恢复能力的影响？')
+  await until(() => auxiliaryCalls().length === 6, 'in-flight route before cancellation')
+  // Start a simultaneous turn on the inactive, disabled session over DSH's published Web RPC.
+  const reply = await page.evaluate(async sessionId => {
+    const endpoint = 'session/prompt'
+    const request = { sessionId, requestId: crypto.randomUUID(), mode: 'queue',
+      content: [{ type: 'text', text: 'concurrent-session-marker: 评估新架构的数据恢复策略。' }] }
+    const response = await fetch('/api/' + endpoint, { method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'client-request', rpcId: crypto.randomUUID(), method: endpoint,
+        payload: { args: { request } } }),
+    })
+    return (await response.json()).result
+  }, originalSession)
+  assert.equal(reply.ok, true)
+  await until(() => provider.calls.some(call => call.kind === 'assistant' && call.backgroundSession), 'two concurrent sessions')
+  const concurrent = provider.calls.find(call => call.kind === 'assistant' && call.backgroundSession)
+  assert.equal(concurrent.replied, false)
+  assert.ok(auxiliaryCalls().every(call => !call.backgroundSession))
+  const stopButton = page.getByRole('button', { name: 'Stop generating', exact: true })
+  await stopButton.click()
+  await stopButton.waitFor({ state: 'hidden' })
+  await until(() => auxiliaryCalls().at(-1).aborted, 'native Stop must reach the auxiliary HTTP transport')
+  provider.release()
+  await until(() => concurrent.replied, 'cancelling one session must leave the concurrent session running')
+  assert.equal(concurrent.aborted, false)
+  await say('Hello')
+  assert.equal(await cards().count(), 1)
+  assert.equal(auxiliaryCalls().length, 6)
+  provider.returnMalformedRoute()
+  await say('设计双写迁移时，要怎样确定切流条件和回滚代价？')
+  await until(() => auxiliaryCalls().length === 7, 'malformed route reached the provider')
+  await say('Hello')
+  assert.equal(auxiliaryCalls().length, 7)
+  assert.equal(await cards().count(), 1, 'malformed model JSON fails open')
+  assert.ok(auxiliaryCalls().every(call => !call.hasTools && !call.hasSessionLog && call.userMessageCount === 1), 'auxiliary requests must be tool-free and contain no DSH session log')
+  assert.ok(provider.calls.filter(call => call.kind === 'assistant').every(call => !call.containsGeneratedVoice))
+  console.log('PASS · concurrent sessions, turn cancellation, malformed output, tool-free auxiliary requests, main context isolation')
+
+  await command('reset')
+  await until(async () => await cards().count() === 0, 'reset must remove visible cached cards immediately')
+  await submit('/voices check vigilance 现在需要验证怎样的恢复流程？')
+  await voice('vigilance', viewpoints.vigilance, /Active check/)
+  await page.reload()
+  await voice('vigilance', viewpoints.vigilance, /Active check/)
+  assert.equal(await cards().count(), 1)
   assert.deepEqual(errors, [])
-  console.log('PASS · packaged plugin installed, original Web conversation, Logic portrait/name/check/text, main assistant, reload')
+  console.log('PASS · live reset, new active check and restored history after reset')
 } catch (error) {
-  if (page) console.error('Last visible Web state:', (await page.locator('body').innerText({ timeout: 2500 }).catch(() => '')).slice(-1800))
+  if (page) console.error('Last visible Web state:', (await page.locator('body').innerText({ timeout: 2500 }).catch(() => '')).slice(-2000))
+  console.error('Provider observations:', provider.calls)
   throw error
 } finally {
+  provider.release()
   await browser?.close()
-  if (child && child.exitCode === null && child.signalCode === null) {
-    const closed = new Promise(ok => child.once('close', ok))
-    child.kill('SIGTERM')
-    const force = setTimeout(() => child.kill('SIGKILL'), 5000)
-    await closed
-    clearTimeout(force)
-  }
-  provider.closeAllConnections()
-  await new Promise(ok => provider.close(ok))
+  await stop()
+  await provider.close()
   await rm(world, { recursive: true, force: true })
 }

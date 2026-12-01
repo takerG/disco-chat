@@ -16,3 +16,43 @@
 
 `packages/client/connection/src/rpc.ts` 中的 `HostConnectionFetch.register(route): () => Promise<void>` 提供精确路径。只有已认证的 owner Peer 可以读取该类路由。用来读取角色消息的请求仍经 DSH Connection。共享会话中的非 owner 访问属于当前版本的限制。[Connection 契约](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/client/connection/README.md)
 
+## 已验证接口
+
+| 用途 | 发布版接口与时序 | 上游源码 |
+| --- | --- | --- |
+| 初始化与卸载 | 宿主 `apply(ctx: Context, config)` 可返回 Promise。`ctx.on(...)`、`commands.register(...)`、精确 Fetch 路由和客户端 slot 均属对应的 Cordis fiber。`ctx.effect(() => disposer, label)` 在卸载时取消模型请求并关闭插件所持存储。 | `vendor/cordis/`、`packages/client/connection/src/rpc-host.ts`、`packages/interaction/commands/src/index.ts` |
+| 输入与会话生命周期 | `ctx.on('session/event', (session, event) => void)` 同步接收已提交事件。`session.id` 表示会话，`event.seq` 是其持久序号。`turn/start` 提供数字 turn。`user/message` 同时满足 `surfaceOp === 'append'` 与 `data.source.kind === 'user'` 时处理。监听器仅安排异步工作。子 Agent 会话跳过。 | `packages/core/session/src/{index,types}.ts`、`packages/core/agent-loop/src/agent.ts` |
+| 启动、恢复与释放 | `session/created` 也用于恢复后的接管，既有事件不会重新广播。插件按需建立运行时引用，历史由客户端按序号读取。`session/disposed` 清理进程内任务并保留磁盘数据。 | `packages/core/session/src/index.ts`、`packages/core/session/README.md` |
+| Turn 取消和模型选择 | `ctx.on('agent/pre-step', ({agent,turn,signal,modelSelection}, next) => next())` 提前取得同一 Turn 的 AbortSignal 和模型路由。正常 `turn/end` 后已发起的检定可以在原位置完成。新 Turn、取消、会话关闭和插件卸载都会终止过期工作。 | `packages/core/agent/src/runtime-types.ts`、`packages/core/agent-loop/src/agent.ts` |
+| 上下文 | `session.deriveMessages()` 取得宿主派生历史。从触发消息之前，只选最近六条公开的真实用户/助手文本，每条最多 600 个字符。主动检定在命令发生时取上下文。 | `packages/core/session/src/index.ts`、`packages/core/session/README.md` |
+| 辅助模型请求 | `ctx.llm.prepareCall(config, signal, configure?)` 复用所选 provider 和 model。`call.stream({...call.config, system, messages, purpose, signal})` 输出异步 chunks。用 `BlockAssembler` 只取成功结束的完整文本。注册两个 purpose，输入使用 request-only 用户文本。 | `packages/llm/llm/src/{index,types,assembler}.ts`、`packages/session/session-title-llm/src/index.ts` |
+| 数据最小化 | 额外请求只带本插件提示、有限对话与必要角色信息。省略工具集和可选 `sessionId`。官方 DeepSeek 日志扩展可依据该 ID 附加完整会话记录，真实传输测试检查了辅助请求不含该字段诱发的 `dsh_session_log`。主助手请求不受此插件改写。 | `packages/session/session-log-deepseek/src/index.ts`、`packages/llm/llm/src/types.ts` |
+| 主动命令 | `ctx.commands.register({name, description, input, handler})`。DSH 在调用 handler 前写 `command/run`，在结束时写 `command/done`。通过 `commandId` 关联真实命令与 seq。`agent.model.current()`、`ctx.agents.turnBoundaryOf(session).lastTurn` 可用于恢复后的主动检定。命令本身不会启动宿主模型回合。 | `packages/interaction/commands/src/{index,types}.ts`、`packages/core/agent/src/{index,model-selection}.ts` |
+| 角色数据与并发 | `await ctx.storageDomain.open(defineDomain(...))` 使用 `inner_voices` 域、schemaVersion 1、per-record 布局。单个会话记录校验失败时恢复该会话的默认状态。整个存储域无法打开时只记录固定错误码并跳过本插件初始化，宿主仍可启动。启用状态、等级、次数、冷却、调用计数及已经展示的观点按会话保存。对同一会话的首次创建和后续读改写共用一条写队列。宿主确认持久化后才返回角色卡片。 | `packages/storage/storage-domain/src/{index,spec,domain}.ts`、`packages/bundle/base/cordis.patch.yml` |
+| Chat 布局和顺序 | `ConversationNodeDefinition.match/start/update/buildViewNode` 按真实 `user/message` 或 `/voices check` 的 `command/run` 定位。采用 `anchorSeq = seq + 0.1`、`groupTree: 'turn'`、`visibility: 'visible'`。同一触发点内的每个角色是具有稳定 ID 的独立卡片。默认工作详情折叠时也可见。 | `packages/client/ui-goal/src/client/goal-command-input.ts`、`packages/client/ui-chat/src/client/contract/group-tree.ts`、`packages/client/ui-chat/src/client/chat/ChatView.module.css` |
+| 图像和外观 | 包内嵌六张原创 JPEG。快照保存当时的名称、色值、肖像 ID 与显示选项，角色删除后仍能回放历史文字。角色内容作为 React 文本渲染。未知肖像使用字母占位。 | `packages/client/tsdown.client.ts`、`packages/client/ui-chat/src/client/contract/slots.ts` |
+
+`system-prompt/assemble` 属于主 Agent 系统提示组装，`agent/turn-stopping` 可影响是否继续执行，`agent/assistant-stream` 用于助手的流式输出。MVP 使用独立、无工具的辅助模型调用。整个实现无需 steering、subagent 或修改宿主源码。[官方生命周期与扩展示例](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/docs/cookbook/extension-cookbook.md)
+
+## PoC 与阶段验收
+
+| 阶段 | 实际检查 |
+| --- | --- |
+| 0 | 提交 `a7255be`。编译宿主和 Web 两个入口，通过模块加载及事件选择测试。用发布版 CLI 将 tgz 加入空的 Web profile，在真实 Chrome 输入架构问题。固定的「Logic · 逻辑」含可解码的肖像、检定类型及独立台词。主助手回复共存。刷新仍仅一条。首次实验曾被工作详情隐藏，加上公开的 `groupTree` 字段后重新验证。 |
+| 1 | 提交 `7f52318`。构建六个角色配置和六张画像。从该提交打包并独立安装，再次通过原生对话与刷新验收。注册表和渲染测试检查了六张不同的图像、名称、色值、长文本、无效自定义角色和外观选项。 |
+| 2 | 构建通过。固定模型与随机源覆盖不同情境、低相关、空输出、分数排序、重复视角、冷却、并发预算、超时及非结构化输出。浏览器真实经过 DSH 模型适配器，问候未发附加请求。复杂输入产生一次 Route 和一次 Generate。 |
+| 3 | 构建通过。真实 `/voices check` 独立产生一次 Generate。切换开关并调整等级后，完全退出并重新启动同一临时 profile，原会话恢复两条历史卡片和相同设置。第二个会话按初始配置运行。 |
+| 4 | 类型检查、发布包导入、核心和宿主生命周期测试，以及由 `npm run test:e2e` 驱动的安装、启动、浏览器与重启验证。浏览器测试使用真实主机和本地模型响应服务，可重复检验取消、恢复、调用数及实际模型请求内容。 |
+
+## 体验限制与后续验证
+
+- 宿主原生保存的消息提供时间线定位，插件存储保存观点。重开原会话可恢复。宿主的日志导出、跨安装复制或分叉不会自动复制插件存储。保留原会话及其插件存储即可回看。
+- 一个触发事件最多有两条角色卡片，共享一个原生 Conversation Node。取得完整、通过校验的输出后一次显示。失败、超时、无新观点和过期响应会保持安静。客户端读取遇到故障时仍可使用宿主聊天，刷新原会话可重读已保存内容。
+- Web Chat 面向当前 DSH owner。Trajectory、终端以及共享访问者未提供对应的角色视图。
+- 配置只开放 MVP 已接入的事件。工具、步骤级触发和流式角色台词属于后续范围。模型选角与提示词承担语义去重，核心额外过滤重复角色和规范化后一致的观点。这些措施无法保证识别所有同义改写。
+- 同一会话保留已经展示的台词和预算元数据，随着对话增长，对该会话单条持久化记录的更新成本会增加。`/voices reset` 可清空该会话插件数据。
+- E2E 使用本地确定性模型服务。内容质量、真实模型延迟和默认阈值需要在目标模型及代表性对话上继续评估。
+
+Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成的 `/voices reset`。只有同一命令的成功 `command/done` 会清除该序号之前已挂载的卡片。真实浏览器验证了即时清除、后续新卡片和刷新结果。`packages/api/session-controller/src/client/` 定义会话绑定与事件窗口；`packages/client/ui-chat/src/client/` 有使用该绑定的官方实现。
+
+最终浏览器测试还同时运行了两个真实 DSH 会话。在页面点击 Stop 后，延迟的模型 HTTP 请求终止，另一会话的主助手正常完成。匿名读取已知观点路径受到 DSH 拒绝。测试截图默认保存在工作区 `test-results/inner-voices.png`。

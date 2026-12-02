@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
-import { buildRegistry } from '../src/core/registry.ts'
+import { buildRegistry, resolveVoiceId, skillGroupLabels } from '../src/core/registry.ts'
 import { isVoiceMessage } from '../src/message.ts'
 
 const testMessage = {
@@ -17,9 +17,10 @@ const require = createRequire(import.meta.url)
 const client = await readFile(new URL('../dist/client.js', import.meta.url), 'utf8')
 runInNewContext(client, { window: { __ModuleLoader__: { load(module) { card = module.factory(require).VoiceCard } } } })
 
-test('all six definitions ship distinct original portraits, names and colors', async () => {
+test('six legacy IDs retain distinct portraits and the other skills have unique legible monograms', async () => {
   const registry = buildRegistry()
-  assert.deepEqual([...registry.keys()], ['logic', 'intuition', 'ambition', 'vigilance', 'empathy', 'volition'])
+  const illustrated = new Set(['logic', 'intuition', 'ambition', 'vigilance', 'empathy', 'volition'])
+  const monograms = new Set()
   const imageSources = new Set()
   for (const voice of registry.values()) {
     const message = { ...testMessage, voiceId: voice.id, visual: { ...voice.visual, name: voice.name, displayName: voice.displayName } }
@@ -27,12 +28,69 @@ test('all six definitions ship distinct original portraits, names and colors', a
     assert.equal(article.props['aria-label'], voice.name + ' · ' + voice.displayName)
     assert.equal(article.props.style.borderInlineStart, '3px solid ' + voice.visual.color)
     const portrait = article.props.children[0]
+    if (!illustrated.has(voice.id)) {
+      assert.equal(portrait.type, 'span')
+      assert.equal(portrait.props.children, voice.displayName.slice(0, 2))
+      monograms.add(portrait.props.children)
+      continue
+    }
     assert.equal(portrait.type, 'img')
     const jpeg = await readFile(new URL('../assets/portraits/' + voice.id + '.jpg', import.meta.url))
     assert.equal(portrait.props.src, 'data:image/jpeg;base64,' + jpeg.toString('base64'))
     imageSources.add(portrait.props.src)
   }
   assert.equal(imageSources.size, 6)
+  assert.equal(monograms.size, 18)
+})
+
+
+test('each of the four source categories contains its exact six Chinese skill names', () => {
+  const registry = buildRegistry()
+  const groups = {
+    Intellect: ['逻辑思维', '博学多闻', '能说会道', '故弄玄虚', '标新立异', '见微知著'],
+    Psyche: ['平心定气', '内陆帝国', '通情达理', '争强好胜', '同舟共济', '循循善诱'],
+    Physique: ['钢筋铁骨', '坚忍不拔', '强身健体', '食髓知味', '天人感应', '疑神疑鬼'],
+    Motorics: ['眼明手巧', '五感发达', '反应速度', '鬼祟玲珑', '能工巧匠', '从容自若'],
+  }
+  assert.deepEqual(Object.values(skillGroupLabels), ['智力', '精神', '体格', '身手'])
+  assert.equal(registry.size, 24)
+  for (const [category, names] of Object.entries(groups)) {
+    const observed = [...registry.values()].filter(role => role.category === category).map(role => role.displayName)
+    assert.deepEqual(new Set(observed), new Set(names))
+  }
+  for (const role of registry.values()) {
+    assert.equal(resolveVoiceId(registry, role.displayName), role.id)
+    assert.equal(resolveVoiceId(registry, role.name), role.id)
+    assert.equal(resolveVoiceId(registry, role.id), role.id)
+    assert.ok(role.conflictsWith.every(other => registry.has(other)))
+    assert.ok(role.activationHints.length && role.biases.length && role.personaPrompt.trim())
+  }
+})
+
+test('new names, canonical English spellings and old user aliases resolve to one durable identity', () => {
+  const registry = buildRegistry()
+  for (const [alias, expected] of [
+    ['INLAND_EMPIRE', 'intuition'], ['  inland-empire  ', 'intuition'], ['野心', 'ambition'],
+    ['Authority', 'ambition'], ['疑神疑鬼', 'vigilance'], ['Half Light', 'vigilance'],
+    ['Hand/Eye Coordination', 'hand-eye-coordination'], ['食髓知味', 'electrochemistry'],
+  ]) assert.equal(resolveVoiceId(registry, alias), expected)
+  assert.equal(resolveVoiceId(registry, '逻辑呀'), undefined)
+  const conflicting = { ...registry.get('logic'), id: 'authority' }
+  const existing = buildRegistry([conflicting])
+  assert.equal(existing.has('authority'), false)
+  assert.equal(resolveVoiceId(existing, 'authority'), 'ambition')
+})
+
+test('an ephemeral speaker is visible beside the parent skill, with historical snapshots kept intact', () => {
+  const role = buildRegistry().get('intuition')
+  const message = { ...testMessage, voiceId: role.id, visual: { ...role.visual, name: role.name, displayName: role.displayName },
+    guest: { name: '过期车票', anchor: '车票' } }
+  const view = card({ message })
+  assert.equal(view.props['aria-label'], '过期车票 · 内陆帝国')
+  assert.equal(view.props.children[1].props.children[0].props.children[0].props.children, '过期车票 · 内陆帝国')
+  assert.equal(view.props['data-inner-voice'], 'intuition')
+  const historical = { ...testMessage, visual: { name: 'Logic', displayName: '逻辑', color: '#638EBD' } }
+  assert.equal(card({ message: historical }).props['aria-label'], 'Logic · 逻辑')
 })
 
 test('malformed, duplicate and reserved custom roles are skipped independently', () => {
@@ -45,7 +103,7 @@ test('malformed, duplicate and reserved custom roles are skipped independently',
     { ...original, id: 'missing-portrait', visual: { color: '#7f9aa6', portrait: 'https://example.org/p.png' } },
   ], index => skipped.push(index))
   assert.deepEqual(skipped, [0, 1, 2, 3, 4, 5, 7, 8])
-  assert.equal(registry.size, 7)
+  assert.equal(registry.size, 25)
   assert.equal(registry.get('skeptic').ignoredField, undefined)
   registry.get('skeptic').biases.push('new')
   assert.notDeepEqual(registry.get('skeptic').biases, original.biases)

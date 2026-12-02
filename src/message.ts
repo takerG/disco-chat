@@ -1,3 +1,9 @@
+export interface GuestVoice {
+  name: string
+  /** Exact words from the trigger that gave this temporary voice its identity. */
+  anchor: string
+}
+
 /** Complete, replayable, tool-free point of view produced by the plugin. */
 export interface VoiceMessage {
   schemaVersion: 1
@@ -7,6 +13,7 @@ export interface VoiceMessage {
   turnId?: string
   turn?: number
   voiceId: string
+  guest?: GuestVoice
   triggerEventId: string
   check: {
     type: 'active' | 'passive'
@@ -44,6 +51,9 @@ export function isVoiceMessage(value: unknown): value is VoiceMessage {
   return typeof value.id === 'string' && value.id.length > 0
     && typeof value.sessionId === 'string' && typeof value.triggerEventId === 'string'
     && typeof value.voiceId === 'string' && value.voiceId.length > 0
+    && (value.guest === undefined || (isRecord(value.guest)
+      && typeof value.guest.name === 'string' && value.guest.name.length > 0 && value.guest.name.length <= 32
+      && typeof value.guest.anchor === 'string' && value.guest.anchor.length > 0 && value.guest.anchor.length <= 80))
     && typeof value.content === 'string' && value.content.trim().length > 0
     && (value.locale === undefined || value.locale === 'auto' || value.locale === 'zh' || value.locale === 'en')
     && typeof value.createdAt === 'number' && Number.isFinite(value.createdAt)

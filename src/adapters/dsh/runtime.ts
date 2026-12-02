@@ -126,12 +126,14 @@ export function connect(ctx: Context, config: VoicesConfig, engine: VoicesEngine
       const work = stateFor(agent.session)
       const line = rawInput.trim()
       if (/^check(?:\s|$)/i.test(line)) {
-        const match = /^check\s+([a-z][a-z0-9-]{0,47})(?:\s+([\s\S]*))?$/i.exec(line)
+        const match = /^check\s+(\S{1,64})(?:\s+([\s\S]*))?$/i.exec(line)
         const seq = work.commands.get(commandId)
         if (!match || seq === undefined) return { kind: 'error', text: '/voices check <voice-id> [question]' }
+        const voiceId = engine.resolveVoice(match[1])
+        if (!voiceId) return { kind: 'error', text: '未找到该角色，可用 /voices list 查看名称与 ID。' }
         if (!work.inTurn) work.turn = ctx.agents.turnBoundaryOf(agent.session).lastTurn
         const result = check(agent.session, seq, (match[2] ?? '').slice(0, 3200), agent.model.current(), {
-          voiceId: match[1].toLowerCase(), signal,
+          voiceId, signal,
         })
         return result.then(messages => ({
           kind: 'success' as const,
@@ -139,8 +141,9 @@ export function connect(ctx: Context, config: VoicesConfig, engine: VoicesEngine
         }))
       }
       if (line === 'off' || line === 'reset') cancel(work)
-      const disabled = /^disable\s+([a-z][a-z0-9-]{0,47})$/.exec(line)
-      if (disabled) cancel(work, disabled[1])
+      const disabled = /^disable\s+(\S{1,64})$/.exec(line)
+      const disabledId = disabled && engine.resolveVoice(disabled[1])
+      if (disabledId) cancel(work, disabledId)
       return track(engine.command(agent.session.id, line)).then(
         text => ({ kind: 'success' as const, text }),
         () => ({ kind: 'error' as const, text: '无法读取或保存角色设置，请重试。' }),

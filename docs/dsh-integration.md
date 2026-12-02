@@ -55,4 +55,10 @@
 
 Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成的 `/voices reset`。只有同一命令的成功 `command/done` 会清除该序号之前已挂载的卡片。真实浏览器验证了即时清除、后续新卡片和刷新结果。`packages/api/session-controller/src/client/` 定义会话绑定与事件窗口；`packages/client/ui-chat/src/client/` 有使用该绑定的官方实现。
 
-最终浏览器测试还同时运行了两个真实 DSH 会话。在页面点击 Stop 后，延迟的模型 HTTP 请求终止，另一会话的主助手正常完成。匿名读取已知观点路径受到 DSH 拒绝。测试截图默认保存在工作区 `test-results/inner-voices.png`。
+最终浏览器测试还同时运行了两个真实 DSH 会话。在页面点击 Stop 后，延迟的模型 HTTP 请求终止，另一会话的主助手正常完成。匿名读取已知观点路径受到 DSH 拒绝。确定性回归截图默认保存在工作区 `test-results/inner-voices-fixture.png`。
+
+## v0.2.0 角色、客串及真机文案验收
+
+`src/core/registry.ts` 加载游戏稿第 2 页的四类 24 项技能并解析历史别名。`src/core/model.ts` 在原有 Route、Generate 两次调用中完成选角和写作。`src/core/selection.ts` 校验临时角色所依附的原词并限制每个事件至多一个。`src/message.ts` 的可选 `guest: {name, anchor}` 与文案一起持久化；`src/renderer/card.ts` 显示「临时名 · 所属技能」。历史卡使用当时保存的名称。开关、等级、冷却都归属于固定技能。新技能使用有辨识色的双字头像，六幅原有肖像继续沿用。表和命令示例见[角色表](voice-catalog.zh.md)。
+
+真实验收在发布版 DSH Web 0.2.2-rc.5 的独立 profile 安装 tgz，用原生输入框提交每条 query，通过插件历史接口和浏览器内实际渲染的卡片逐字核对。主对话与插件均通过真实模型服务，验收关闭宿主工具。为复用本机旧版 DSH 已配置的模型，验收进程通过仅监听回环地址的桥接调用官方 `@deepseek-ai/dsh-llm-deepseek@0.1.0-rc.6` 的 `ctx.llm.stream()`，由该适配器向官方端点请求 `deepseek-v4-flash`。旧适配器仅在验收进程内运行。已配置当前 DSH 的用户直接沿用 Web 当前会话模型。原始 query、预期、实测台词、沉默原因和截图见[逐条验收](voice-copy-live.zh.md)。

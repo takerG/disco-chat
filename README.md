@@ -1,6 +1,6 @@
 # Inner Voices · 内在之声
 
-Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色卡片。问候通常保持安静。遇到架构取舍、风险或挫折时，逻辑、直觉、野心、警觉、共情、意志可以各自给出一条短评。主 Agent 继续使用原有模型、工具和审批流程。
+Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色卡片。问候通常保持安静。可触发游戏中文稿中四个属性下的 24 项技能，也可以让眼前的物件借某项技能开口。主 Agent 继续使用原有模型、工具和审批流程。
 
 ## 安装与启动
 
@@ -9,7 +9,7 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 ```sh
 npm ci
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.1.0.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.0.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
@@ -30,6 +30,12 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 
 `off` 保留历史观点。`reset` 清除插件历史。DSH 记录过的用户输入和命令仍由宿主管理。卸载可执行 `dsh plugin --profile web remove dsh-plugin-inner-voices` 后重启宿主。
 
+## 固定技能和情境角色
+
+24 项技能均可在 `/voices list` 中找到，可以用中文显示名、稳定 ID 或英文名（空格换成连字符）点名，例如 `/voices check 能工巧匠 右脚踩到底的时候车子才响。`。旧 ID、旧中文名和已有会话设置继续生效。完整对照见[角色表](docs/voice-catalog.zh.md)。
+
+被动检定中，如果用户已经把一个具体东西写成对手，比如觉得离职半年的旧工牌还在给自己记迟到，模型可以让它借「内陆帝国」的身份说话。卡片显示临时名和所属技能，原文必须找得到触发它的片段。每个事件最多一位临时角色，沿用所属技能的开关、冷却和消息额度。主动点名始终由技能本人开口。在配置里设 `checks.dynamicVoices: false` 可关闭临时角色。
+
 ## 配置和扩展角色
 
 加载随仓库提供的 profile 配置示例即可调整模型调用预算、阈值、冷却、语言和卡片外观。会话命令的设置优先于 profile 中的默认值。[配置示例](examples/config.yaml)
@@ -40,7 +46,7 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web --patch "$PWD/examples/config.yaml"
 
 在该文件的 `config.personas` 数组中加入角色定义，字段参见 [Logic 的完整定义](personas/logic.json)。为角色指定唯一的小写 ID、名称、认知特长、偏见、触发线索、人格提示和主题色。`visual.portrait` 可引用六个内置肖像的 ID，自定义 ID 使用带主题色的字母头像。增加自带图片的发行包时，把图片放在 `assets/portraits/`，并在 `src/renderer/card.ts` 的肖像表中注册。无效、重名的配置角色会被单独跳过。
 
-阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，六个内置角色的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。超时默认 8 秒，覆盖一次检定的两个模型阶段。
+阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，内置技能的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。超时默认 8 秒，覆盖一次检定的两个模型阶段。
 
 ## 测试
 
@@ -58,7 +64,7 @@ npx playwright install chromium
 DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 ```
 
-也可使用 PATH 中的 `dsh`。已安装 Google Chrome 时设置 `CHROME_CHANNEL=chrome` 即可使用它。截图默认写入 `test-results/inner-voices.png`。
+也可使用 PATH 中的 `dsh`。已安装 Google Chrome 时设置 `CHROME_CHANNEL=chrome` 即可使用它。确定性回归截图写入 `test-results/inner-voices-fixture.png`。
 
 ## 项目结构
 
@@ -67,7 +73,7 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 | `src/core/` | 配置、角色注册、路由、评分、调度、生成、状态协议 |
 | `src/adapters/dsh/` | 宿主生命周期、命令、模型流、持久化与经鉴权的历史读取 |
 | `src/renderer/`、`src/message.ts` | Conversation Node、卡片、结构化消息和运行时校验 |
-| `personas/`、`assets/portraits/` | 六个角色的 JSON 定义和原创肖像 |
+| `personas/`、`assets/portraits/` | 24 项技能的定义及六幅原创肖像 |
 | `tests/`、`tests/e2e/` | 核心与宿主接口测试、可重复的真实浏览器验收 |
 | `cordis.patch.yml`、`scripts/build.mjs` | 独立安装清单、宿主与 Web 两个产物的构建 |
 
@@ -75,6 +81,6 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 
 角色卡片支持 Web Chat、同一会话刷新和宿主重启。每个触发事件对应一个原生节点，同一事件的角色分别呈现为独立卡片。外部插件采用宿主存储域保存观点，宿主原生会话导出和分叉不会自动携带这些卡片。读取接口沿用 DSH 的 owner 权限，共享会话的非 owner 访客看不到观点。当前版本按完整台词一次性显示，工具和步骤级触发留待后续阶段。[接口、证据与设计差异](docs/dsh-integration.md)
 
-浏览器验收验证了真实 DSH、宿主模型接口和本地受控模型响应。实际角色的表达质量和激活频率取决于用户选择的模型。下一步可在准备采用的模型上回放架构、风险、创新、挫折及普通问候样例，再调整角色提示和阈值。
+固定输入的行为和文案可参照[验收样稿](docs/voice-copy-acceptance.zh.md)及[逐条实测](docs/voice-copy-live.zh.md)。
 
 本项目新增的代码与六幅原创占位肖像按 MIT 许可分发。肖像用文本提示生成，随包内嵌，不发起图片网络请求。[LICENSE](LICENSE)

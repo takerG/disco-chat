@@ -153,7 +153,7 @@ try {
   await submit('/voices check vigilance 是否应立即删除生产数据库？')
   await voice('vigilance', viewpoints.vigilance, /Active check/)
   assert.deepEqual(auxiliaryCalls().map(call => call.kind), ['route', 'generate', 'generate'])
-  const screenshot = resolve(process.env.DSH_SCREENSHOT || join(project, 'test-results', 'inner-voices.png'))
+  const screenshot = resolve(process.env.DSH_SCREENSHOT || join(project, 'test-results', 'inner-voices-fixture.png'))
   await mkdir(dirname(screenshot), { recursive: true })
   await page.screenshot({ path: screenshot })
   await page.emulateMedia({ colorScheme: 'dark' })

@@ -16,12 +16,14 @@ const portraits = new Map([
 export function VoiceCard({ message }: { message: VoiceMessage }) {
   const visual = message.visual ?? {
     name: message.voiceId === 'logic' ? 'Logic' : message.voiceId,
-    displayName: message.voiceId === 'logic' ? '逻辑' : message.voiceId,
+    displayName: message.voiceId === 'logic' ? '逻辑思维' : message.voiceId,
     color: '#638EBD',
   }
   const appearance = message.appearance ?? {}
-  const title = visual.name === visual.displayName
+  const skillTitle = visual.name === visual.displayName
     ? visual.name : visual.name + ' · ' + visual.displayName
+  const title = message.guest ? message.guest.name + ' · ' + visual.displayName : skillTitle
+  const monogram = Array.from(visual.displayName).slice(0, 2).join('')
   const portrait = portraits.get(visual.portrait ?? message.voiceId)
   const portraitSize = appearance.compactMode ? 32 : 52
   const portraitStyle = { width: portraitSize, height: portraitSize, borderRadius: 4, flexShrink: 0 }
@@ -43,7 +45,8 @@ export function VoiceCard({ message }: { message: VoiceMessage }) {
   }, appearance.showPortrait === false ? null : portrait
     ? h('img', { src: portrait, alt: '', style: portraitStyle })
     : h('span', { 'aria-hidden': true, style: { ...portraitStyle, display: 'grid',
-      placeItems: 'center', backgroundColor: visual.color, color: '#13151a' } }, visual.name.slice(0, 1)),
+      placeItems: 'center', backgroundColor: visual.color, color: '#13151a',
+      fontSize: appearance.compactMode ? 13 : 17, fontWeight: 600 } }, monogram),
   h('div', { style: { minWidth: 0, overflowWrap: 'anywhere' } },
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' } },
       h('strong', null, title),

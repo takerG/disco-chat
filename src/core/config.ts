@@ -6,6 +6,7 @@ const voiceId = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/)
 const checks = z.strictObject({
   passiveEnabled: z.boolean().default(true),
   activeEnabled: z.boolean().default(true),
+  dynamicVoices: z.boolean().default(true),
   minimumRelevance: fraction.default(0.6),
   activationThreshold: fraction.optional(),
   maxVoicesPerEvent: z.number().int().min(0).max(2).default(2),

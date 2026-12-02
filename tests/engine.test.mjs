@@ -140,3 +140,61 @@ test('profile threshold 0.70 overrides a custom persona default; per-role overri
   assert.equal((await check({ ...opts, checks: { activationThreshold: .7 } })).length, 1)
   assert.equal((await check({ ...opts, checks: { activationThreshold: .7 }, voices: { custom: { threshold: .95 } } })).length, 0)
 })
+
+test('a guest reaches the writer and history under its parent skill and shares its cooldown', async () => {
+  const { engine, store } = fixture()
+  const guest = { name: '旧工牌', anchor: '工牌' }
+  const text = '离职后工牌还在替我打卡。'
+  const responder = provider([{ ...candidate('intuition', 1, '翻面的旧工牌'), guest },
+    { ...candidate('volition', .99, '抽屉该合上了'), guest: { name: '考勤员', anchor: '打卡' } }])
+  const model = request => {
+    const { roles } = JSON.parse(request.input)
+    if (request.stage === 'generate') {
+      assert.deepEqual(roles[0].guest, guest)
+      assert.equal(roles[1].guest, undefined)
+    }
+    return responder(request)
+  }
+  const rows = await engine.check(input({ text }), model)
+  assert.deepEqual(rows.map(row => row.guest), [guest, undefined])
+  assert.deepEqual(engine.history('a', 10), rows)
+  assert.deepEqual(Object.keys(store.read('a').voices), ['intuition', 'volition'])
+  assert.deepEqual(await engine.check(input({ text, seq: 11, turn: 2, turnId: '2' }), responder), [])
+})
+
+test('ungrounded, malformed and disabled guests fall back to their canonical voice', async () => {
+  for (const [dynamicVoices, guest] of [
+    [true, { name: '月光', anchor: '月光' }],
+    [true, { name: '<b>冰箱</b>', anchor: '冰箱' }],
+    [false, { name: '冰箱', anchor: '冰箱' }],
+  ]) {
+    const { engine } = fixture({ checks: { dynamicVoices } })
+    const [row] = await engine.check(input({ text: '厨房里的冰箱在招手。' }),
+      provider([{ ...candidate('electrochemistry', 1, '甜味'), guest }]))
+    assert.equal(row.voiceId, 'electrochemistry')
+    assert.equal(row.guest, undefined)
+  }
+})
+
+test('Chinese and historical command aliases share settings and active checks use the fixed skill', async () => {
+  const { engine } = fixture()
+  await engine.command('a', 'disable 内陆帝国')
+  assert.deepEqual(await engine.check(input({ voiceId: '直觉' }), provider([])), [])
+  await engine.command('a', 'enable inland-empire')
+  const calls = []
+  const [row] = await engine.check(input({ text: '旧车票好像想回家。', voiceId: '内陆帝国' }), provider([], calls))
+  assert.equal(row.voiceId, 'intuition')
+  assert.equal(row.check.type, 'active')
+  assert.equal(row.guest, undefined)
+  assert.deepEqual(calls, ['generate'])
+})
+
+test('the casting format limits candidates before scoring and grounds an object narrator', async () => {
+  const { parseRoute } = await import('../src/core/model.ts')
+  const candidates = [candidate('intuition', 1, 'a memory'), candidate('volition', .99, 'a decision')]
+  const guest = { name: '检票员', anchor: '票根' }
+  assert.deepEqual(parseRoute(JSON.stringify({ format: 'silent', candidates })), [])
+  assert.deepEqual(parseRoute(JSON.stringify({ format: 'solo', candidates })), candidates.slice(0, 1))
+  assert.deepEqual(parseRoute(JSON.stringify({ format: 'duet', candidates })), candidates)
+  assert.deepEqual(parseRoute(JSON.stringify({ format: 'guest', guest, candidates })), [{ ...candidates[0], guest }])
+})

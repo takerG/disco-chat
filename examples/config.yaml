@@ -8,6 +8,7 @@
     checks:
       passiveEnabled: true
       activeEnabled: true
+      dynamicVoices: true
       minimumRelevance: 0.60
       activationThreshold: 0.70
       maxVoicesPerEvent: 2

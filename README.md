@@ -83,4 +83,6 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 
 固定输入的行为和文案可参照[验收样稿](docs/voice-copy-acceptance.zh.md)及[逐条实测](docs/voice-copy-live.zh.md)。
 
+评审游戏角色的中文声线时，使用[游戏原文评测集](docs/disco-source-eval.zh.md)。59 条输入与参考答句逐条对应 PDF 页码，输入文件可单独交给模型。
+
 本项目新增的代码与六幅原创占位肖像按 MIT 许可分发。肖像用文本提示生成，随包内嵌，不发起图片网络请求。[LICENSE](LICENSE)

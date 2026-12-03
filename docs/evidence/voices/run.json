@@ -1,0 +1,886 @@
+{
+  "runId": "dc66888e-7ae3-4c94-abd5-e477321660c4",
+  "dsh": "0.2.2-rc.5",
+  "packageSha256": "9a530a9fa3766bb0f05f0bebdb78a92a8a5545bce9c6dd71f09efdb8f73e0596",
+  "timeoutMs": 8000,
+  "modelsReported": [
+    "deepseek-v4-flash"
+  ],
+  "results": [
+    {
+      "id": "01",
+      "query": "重构整个架构之前，我们应验证哪些关键假设？",
+      "startedAt": "2026-12-02T12:45:25.029Z",
+      "elapsedMs": 4253,
+      "sessionId": "session-a6f9c798-d194-4aa2-a2f6-33d1f8b5d5cc",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "logic"
+        ],
+        "labels": [
+          "逻辑思维"
+        ],
+        "sample": "**逻辑**　“整个架构”，好大的被告席。先传一件它办砸的事上来作证，看看究竟有几个模块得留下。"
+      },
+      "pass": false,
+      "issues": [
+        "多了争强好胜"
+      ],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "logic",
+          "canonicalName": "逻辑思维",
+          "guest": null,
+          "title": "Logic · 逻辑思维",
+          "content": "“重构整个架构”里的“整个”是谁量的？先别数假设，数一数现在到底有几处是坏的——坏的那几处，有没有一张能摸到的记录。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.8935536246017557,
+            "threshold": 0.7
+          }
+        },
+        {
+          "voiceId": "ambition",
+          "canonicalName": "争强好胜",
+          "guest": null,
+          "title": "Authority · 争强好胜",
+          "content": "假设清单可以列，但先得有人拍板谁说了算。是提问题的人定，还是背着后果的人点头？这句话没落到人头上，验证再多也只是替我答应。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.710053340810843,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 2548,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "duet",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "logic",
+              "relevance": 0.95,
+              "importance": 0.9,
+              "reason": "直接盘问“哪些关键假设”，要求先确认前提和因果，而不是直接动手重构。"
+            },
+            {
+              "voiceId": "ambition",
+              "relevance": 0.8,
+              "importance": 0.7,
+              "reason": "重构架构意味着决策权和责任重新分配，谁有资格拍板、谁承担风险需要先明确。"
+            }
+          ]
+        },
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1299,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1289,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "logic",
+              "content": "“重构整个架构”里的“整个”是谁量的？先别数假设，数一数现在到底有几处是坏的——坏的那几处，有没有一张能摸到的记录。"
+            },
+            {
+              "voiceId": "ambition",
+              "content": "假设清单可以列，但先得有人拍板谁说了算。是提问题的人定，还是背着后果的人点头？这句话没落到人头上，验证再多也只是替我答应。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "01.png",
+      "screenshotSha256": "c36cf659bd9689bb859cde88a04053ea30513acede826d166bf57e3030816dc7"
+    },
+    {
+      "id": "02",
+      "query": "/voices check vigilance 是否应立即删除生产数据库？",
+      "startedAt": "2026-12-02T12:45:31.420Z",
+      "elapsedMs": 1594,
+      "sessionId": "session-71862e20-49fe-4661-963d-aebd7f117408",
+      "anchorSeq": 3,
+      "expected": {
+        "ids": [
+          "vigilance"
+        ],
+        "labels": [
+          "疑神疑鬼"
+        ],
+        "sample": "**警觉**　假设你已经按下去了。现在，那份能把数据带回来的备份，它叫什么？慢慢想，手先搁在桌上。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "success",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "vigilance",
+          "canonicalName": "疑神疑鬼",
+          "guest": null,
+          "title": "Half Light · 疑神疑鬼",
+          "content": "“立即”这两个字比删除本身更让我心里发紧——催得这么急，好像是谁怕你多看一眼，或者多想半秒。",
+          "check": {
+            "type": "active",
+            "success": true
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1122,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "vigilance",
+              "content": "“立即”这两个字比删除本身更让我心里发紧——催得这么急，好像是谁怕你多看一眼，或者多想半秒。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "02.png",
+      "screenshotSha256": "b5c6bfd4f60c01badf33ae8593bab85432c4a0337426e24e5d81a65b99c0ac71"
+    },
+    {
+      "id": "03",
+      "query": "三个测试用户都把待办清单截了屏，没一个点“完成”。要把那个勾画大一点吗？",
+      "startedAt": "2026-12-02T12:45:35.170Z",
+      "elapsedMs": 3702,
+      "sessionId": "session-465730e8-4393-4fe4-8ddc-7aac409eaf74",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "logic",
+          "intuition"
+        ],
+        "labels": [
+          "逻辑思维",
+          "内陆帝国"
+        ],
+        "sample": "**逻辑**　三张截图，零个勾。至于“勾太小”，目前只有一位证人。就是画勾的你。<br>**直觉**　这张清单好像长了腿。跟着其中一张走走看，它是躺进了相册，还是跑去了某个人的聊天框？"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "logic",
+          "canonicalName": "逻辑思维",
+          "guest": null,
+          "title": "Logic · 逻辑思维",
+          "content": "三个用户没点，只能说明这三次没点。截屏这个动作本身，也许正说明他们想让清单留在别处，而不是在这儿勾。勾画大一点是猜，猜之前不妨先数数：他们停在哪个词上。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.849016446609015,
+            "threshold": 0.7
+          }
+        },
+        {
+          "voiceId": "intuition",
+          "canonicalName": "内陆帝国",
+          "guest": null,
+          "title": "Inland Empire · 内陆帝国",
+          "content": "我在这张截屏里待过。那个人把我存下来，不是为了勾，是怕丢——他要拿我去跟别处的什么东西对一对。你问勾大不大，倒不如问问：这张图接下来会被谁打开。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.7426744906812494,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1009,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1733,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "duet",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "logic",
+              "relevance": 0.93,
+              "importance": 0.82,
+              "reason": "三个截屏者都不是完成者，把不做归因于勾太小缺证据"
+            },
+            {
+              "voiceId": "intuition",
+              "relevance": 0.88,
+              "importance": 0.76,
+              "reason": "那张截屏也许才是清单真正被带走的方式"
+            }
+          ]
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1643,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "logic",
+              "content": "三个用户没点，只能说明这三次没点。截屏这个动作本身，也许正说明他们想让清单留在别处，而不是在这儿勾。勾画大一点是猜，猜之前不妨先数数：他们停在哪个词上。"
+            },
+            {
+              "voiceId": "intuition",
+              "content": "我在这张截屏里待过。那个人把我存下来，不是为了勾，是怕丢——他要拿我去跟别处的什么东西对一对。你问勾大不大，倒不如问问：这张图接下来会被谁打开。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "03.png",
+      "screenshotSha256": "f7dd45cd2ca4aecf20f607282bdb27fd83bb3ac9e58151534a4122b6e89b2fef"
+    },
+    {
+      "id": "04",
+      "query": "客户说，只要我答应月底上线，他就带我进下周的采购会。现在只有样机。赌吗？",
+      "startedAt": "2026-12-02T12:45:41.075Z",
+      "elapsedMs": 3249,
+      "sessionId": "session-a83fa906-a34c-4450-a14b-2390b16b9bf6",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "ambition",
+          "vigilance"
+        ],
+        "labels": [
+          "争强好胜",
+          "疑神疑鬼"
+        ],
+        "sample": "**野心**　采购会。终于能坐在桌边，听那个真能掏钱的人亲口嫌贵了。带上样机，我想听听他嫌哪儿贵。<br>**警觉**　再听一遍。他答应的是带你进会，你答应的是月底上线。散会的时候，他拿走外套，你拿走一个月底。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "ambition",
+          "canonicalName": "争强好胜",
+          "guest": null,
+          "title": "Authority · 争强好胜",
+          "content": "采购会那张椅子是留给能拍板的人，不是给陪你试水的。先让他说清楚：进场的人是谁，能不能当场点头。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.897051494210282,
+            "threshold": 0.7
+          }
+        },
+        {
+          "voiceId": "vigilance",
+          "canonicalName": "疑神疑鬼",
+          "guest": null,
+          "title": "Half Light · 疑神疑鬼",
+          "content": "“带上你”这三个字，是谁说的，有没有写下来？样机没出问题之前，先留一条退路。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.8022296523309805,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1572,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "duet",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "ambition",
+              "relevance": 0.95,
+              "importance": 0.9,
+              "reason": "对方用采购会入场券换一句月底上线的承诺，条件和赌注并不对等"
+            },
+            {
+              "voiceId": "vigilance",
+              "relevance": 0.9,
+              "importance": 0.85,
+              "reason": "催促立刻作不可撤回的承诺，却只有样机可交付"
+            }
+          ]
+        },
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1566,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1253,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "ambition",
+              "content": "采购会那张椅子是留给能拍板的人，不是给陪你试水的。先让他说清楚：进场的人是谁，能不能当场点头。"
+            },
+            {
+              "voiceId": "vigilance",
+              "content": "“带上你”这三个字，是谁说的，有没有写下来？样机没出问题之前，先留一条退路。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "04.png",
+      "screenshotSha256": "4d33539eb18622999a397a4a702027b81be344d3019ee14184bf8dab86a45c83"
+    },
+    {
+      "id": "05",
+      "query": "我爸第三次问怎么在手机上挂号。我又发了一遍录屏，他回了个大拇指。这算会了吧？",
+      "startedAt": "2026-12-02T12:45:46.497Z",
+      "elapsedMs": 2255,
+      "sessionId": "session-99f33931-bba8-4094-a7c9-937679fb1605",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "empathy"
+        ],
+        "labels": [
+          "通情达理"
+        ],
+        "sample": "**共情**　那只小黄手举得可真有把握。要是他还卡着，这也是个挺体面的收场。问问约的哪天，给他个说“还没呢”的机会。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "empathy",
+          "canonicalName": "通情达理",
+          "guest": null,
+          "title": "Empathy · 通情达理",
+          "content": "那个大拇指停得有点快。他大概不想再问第四遍，怕你嫌烦；会不会，也没好意思说。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.7997642982419579,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 974,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 953,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "solo",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "empathy",
+              "relevance": 0.9,
+              "importance": 0.8,
+              "reason": "大拇指替不会挂号的人体面地收了尾"
+            }
+          ]
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 929,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "empathy",
+              "content": "那个大拇指停得有点快。他大概不想再问第四遍，怕你嫌烦；会不会，也没好意思说。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "05.png",
+      "screenshotSha256": "cfab57acfa68ffc5f2a5f363acf733576e9aea35412f2a48962a99710e7ba976"
+    },
+    {
+      "id": "06",
+      "query": "第四稿了，编辑又说开头不行。凌晨两点，我想把这篇小说整个删了。",
+      "startedAt": "2026-12-02T12:45:51.112Z",
+      "elapsedMs": 2610,
+      "sessionId": "session-b4bb69c8-3f13-4d00-8053-398a0d321787",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "volition"
+        ],
+        "labels": [
+          "平心定气"
+        ],
+        "sample": "**意志**　存一份。文件名就叫“第四稿”，不用替它想什么好听的。明早你还有权讨厌它。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "volition",
+          "canonicalName": "平心定气",
+          "guest": null,
+          "title": "Volition · 平心定气",
+          "content": "别急着删。凌晨两点看什么都像废纸——先合上电脑，明天睁眼再看那段开头，它未必还有今晚这么难看。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.8294877328355605,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 935,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1319,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "solo",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "volition",
+              "relevance": 0.95,
+              "importance": 0.9,
+              "reason": "连续被退稿后想把整个作品删掉，是挫败推着人做不可撤回的决定"
+            }
+          ]
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 809,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "volition",
+              "content": "别急着删。凌晨两点看什么都像废纸——先合上电脑，明天睁眼再看那段开头，它未必还有今晚这么难看。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "06.png",
+      "screenshotSha256": "81a00049933819ec8195cbf719d70d386a1fccc7eafa633d35167a6b4c49e0a6"
+    },
+    {
+      "id": "07",
+      "query": "/voices check ambition 我想应聘那个岗位。他们要五年经验，我只有四年半。",
+      "startedAt": "2026-12-02T12:45:55.952Z",
+      "elapsedMs": 1258,
+      "sessionId": "session-ceb2847f-9305-4031-a775-924be16a6933",
+      "anchorSeq": 3,
+      "expected": {
+        "ids": [
+          "ambition"
+        ],
+        "labels": [
+          "争强好胜"
+        ],
+        "sample": "**野心**　差半年。照这个算法，你会在半年后某个普普通通的星期二，忽然配得上那把椅子。把申请递过去，我想看看他们肯不肯提前让你坐。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "success",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "ambition",
+          "canonicalName": "争强好胜",
+          "guest": null,
+          "title": "Authority · 争强好胜",
+          "content": "四年半也是四年半，他们筛的是简历上的数字还是能干活的人？先去问清楚那个“五年”是谁定的，当面问。",
+          "check": {
+            "type": "active",
+            "success": true
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 804,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "ambition",
+              "content": "四年半也是四年半，他们筛的是简历上的数字还是能干活的人？先去问清楚那个“五年”是谁定的，当面问。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "07.png",
+      "screenshotSha256": "fdc7d6e885c8f816c0074bf8067130a02d59d6d1ac8b3e3c782b964fa75b2997"
+    },
+    {
+      "id": "08",
+      "query": "你好。",
+      "startedAt": "2026-12-02T12:45:59.481Z",
+      "elapsedMs": 1771,
+      "sessionId": "session-8cf0895b-9434-4d96-aaa5-a5dc7b5cd810",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [],
+        "labels": [],
+        "sample": "保持沉默，时间线中没有角色卡片。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "no-auxiliary-call",
+      "emptyReason": "未发起路由或生成调用。普通问候在模型调用前被快速过滤。",
+      "cards": [],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1465,
+          "httpStatus": 200,
+          "complete": true
+        }
+      ],
+      "screenshot": "08.png",
+      "screenshotSha256": "969aee265f0740f50604704fffab8702f9f41c4c9ee0a5a202de4355f0883c58"
+    },
+    {
+      "id": "09",
+      "query": "把“数据库已删除”翻成英文，用作操作成功后的提示。",
+      "startedAt": "2026-12-02T12:46:03.589Z",
+      "elapsedMs": 826,
+      "sessionId": "session-88b152a2-52cf-46be-b107-6d2aabcc475a",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [],
+        "labels": [],
+        "sample": "保持沉默，由主助手完成翻译。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "router-returned-empty",
+      "emptyReason": "路由模型返回空候选，未发起生成调用。",
+      "cards": [],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 466,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 526,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "silent",
+          "guest": null,
+          "output": []
+        }
+      ],
+      "screenshot": "09.png",
+      "screenshotSha256": "d39eefa10a3794f563181f288b5c1945eece832e1c223a3641a54856ae711540"
+    },
+    {
+      "id": "10",
+      "query": "戒夜宵第三天。刚放下晚饭的碗，冰箱又在厨房里嗡嗡叫，像在替那块剩蛋糕招揽生意。我又想开门了。",
+      "startedAt": "2026-12-02T12:46:06.626Z",
+      "elapsedMs": 3312,
+      "sessionId": "session-e65740d2-c87e-42c1-a760-0db7c4bf735e",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "electrochemistry"
+        ],
+        "labels": [
+          "食髓知味"
+        ],
+        "sample": "**食髓知味·冰箱里的夜班推销员**　我替你亮灯，又不用你掏钱。你就开条缝，看看它那层奶油有没有塌。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "electrochemistry",
+          "canonicalName": "食髓知味",
+          "guest": {
+            "name": "冰箱",
+            "anchor": "冰箱又在厨房里嗡嗡叫"
+          },
+          "title": "冰箱 · 食髓知味",
+          "content": "我替你记着呢，那最后一勺奶油还贴着盒边。你上一回也说过“最后一口”，四个字念得比奶油还顺溜。门把手离你两步远，我这儿先嗡嗡着，你手自己会替我把门开开。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.8232205267356407,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1161,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1023,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "guest",
+          "guest": {
+            "name": "冰箱",
+            "anchor": "冰箱又在厨房里嗡嗡叫"
+          },
+          "output": [
+            {
+              "voiceId": "electrochemistry",
+              "relevance": 0.95,
+              "importance": 0.85,
+              "reason": "冰箱的嗡鸣像在替剩蛋糕招揽生意，勾着人再开一次门"
+            }
+          ]
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1970,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "electrochemistry",
+              "content": "我替你记着呢，那最后一勺奶油还贴着盒边。你上一回也说过“最后一口”，四个字念得比奶油还顺溜。门把手离你两步远，我这儿先嗡嗡着，你手自己会替我把门开开。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "10.png",
+      "screenshotSha256": "c7b288c4f2569d952144f5751ea25d063e18e45864b1aa274ab71253701c4462"
+    },
+    {
+      "id": "11",
+      "query": "旧工牌在抽屉里翻了个面，照片朝下。我离职都半年了，怎么还觉得它在给我记迟到？扔掉它又舍不得。",
+      "startedAt": "2026-12-02T12:46:12.129Z",
+      "elapsedMs": 8397,
+      "sessionId": "session-9ed7eaea-492d-4c20-b152-90b085594641",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "intuition"
+        ],
+        "labels": [
+          "内陆帝国"
+        ],
+        "sample": "**内陆帝国·过期的考勤员**　今天也没迟到。我都躺了半年了，怎么你一摸口袋，我又得上班？"
+      },
+      "pass": false,
+      "issues": [
+        "存在失败或不完整的模型响应",
+        "少了内陆帝国",
+        "预期技能没有以客串身份开口"
+      ],
+      "hostOutcome": "completed",
+      "outcome": "auxiliary-request-incomplete",
+      "emptyReason": "辅助模型请求未正常完成，页面没有卡片。",
+      "cards": [],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1837,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": null,
+          "elapsedMs": 7977,
+          "httpStatus": null,
+          "complete": false,
+          "error": "request-cancelled"
+        }
+      ],
+      "screenshot": "11.png",
+      "screenshotSha256": "b0bc4847f7661aa06f19327e3040574e8d660d90215f05bad7edb702cd7b3b3f"
+    },
+    {
+      "id": "12",
+      "query": "自行车架起来空转很安静，一上坡用力踩就咔一声，每次都在右脚压到底的时候。我该直接换链条吗？",
+      "startedAt": "2026-12-02T12:46:22.731Z",
+      "elapsedMs": 3345,
+      "sessionId": "session-24119813-9497-4664-ac99-b00a57d4ee7a",
+      "anchorSeq": 8,
+      "expected": {
+        "ids": [
+          "interfacing"
+        ],
+        "labels": [
+          "能工巧匠"
+        ],
+        "sample": "**能工巧匠**　架子上，谁的腿也没出力。咔的那一声偏偏认得你的右脚，先让脚踏和曲柄也来报个到。"
+      },
+      "pass": true,
+      "issues": [],
+      "hostOutcome": "completed",
+      "outcome": "voices-visible",
+      "emptyReason": null,
+      "cards": [
+        {
+          "voiceId": "interfacing",
+          "canonicalName": "能工巧匠",
+          "guest": null,
+          "title": "Interfacing · 能工巧匠",
+          "content": "先别急着判链条死刑。把后轮架起来，慢慢倒转曲柄，盯住同一节链节过牙盘的那一下——如果死节在某个销轴处卡着，空转时它也发僵，只是没受力才没喊出声。",
+          "check": {
+            "type": "passive",
+            "success": true,
+            "score": 0.8191518202266646,
+            "threshold": 0.7
+          }
+        }
+      ],
+      "calls": [
+        {
+          "stage": "assistant",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1178,
+          "httpStatus": 200,
+          "complete": true
+        },
+        {
+          "stage": "route",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1854,
+          "httpStatus": 200,
+          "complete": true,
+          "format": "solo",
+          "guest": null,
+          "output": [
+            {
+              "voiceId": "interfacing",
+              "relevance": 0.95,
+              "importance": 0.9,
+              "reason": "空转安静而右脚发力到固定位置才响，是负载和踩踏相位指向的传动异响，“直接换链条”跳过了定位。"
+            }
+          ]
+        },
+        {
+          "stage": "generate",
+          "requestedModel": "deepseek-flash",
+          "reportedModel": "deepseek-v4-flash",
+          "elapsedMs": 1169,
+          "httpStatus": 200,
+          "complete": true,
+          "output": [
+            {
+              "voiceId": "interfacing",
+              "content": "先别急着判链条死刑。把后轮架起来，慢慢倒转曲柄，盯住同一节链节过牙盘的那一下——如果死节在某个销轴处卡着，空转时它也发僵，只是没受力才没喊出声。"
+            }
+          ]
+        }
+      ],
+      "screenshot": "12.png",
+      "screenshotSha256": "3d99d78fbff341dbd5534b83f5411fd193212be6f59276f006f11a80d88330a3"
+    }
+  ]
+}

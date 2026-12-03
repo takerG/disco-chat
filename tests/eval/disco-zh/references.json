@@ -1,0 +1,1495 @@
+[
+  {
+    "id": "DE-073A2B",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 1109,
+      "query_lines": [
+        8,
+        10
+      ],
+      "answer_lines": [
+        11,
+        11
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "从容自若",
+        "skill_id": "composure",
+        "source_label": "从容自若【成功】",
+        "text": "这就是他的衣服如此合身的原因......"
+      }
+    ],
+    "review_note": "警督提到翻领和背衩，它才明白衣服为何这么合身。"
+  },
+  {
+    "id": "DE-098846",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 402,
+      "query_lines": [
+        20,
+        22
+      ],
+      "answer_lines": [
+        23,
+        24
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "通情达理",
+        "skill_id": "empathy",
+        "source_label": "通情达理【成功】",
+        "text": "她并没有真的明白，这么说只是为了让你感觉好一些。反正你的解释都是垃圾。"
+      }
+    ],
+    "review_note": "识破孩子给大人留的面子，末句挖苦那番解释"
+  },
+  {
+    "id": "DE-09D601",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 629,
+      "query_lines": [
+        7,
+        9
+      ],
+      "answer_lines": [
+        10,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "五感发达",
+        "skill_id": "perception",
+        "source_label": "五感发达(嗅觉)【成功】",
+        "text": "包装纸还残留着香草和巧克力的味道。"
+      }
+    ],
+    "review_note": "包装上的熊看得见，它却能闻出两种冰淇淋口味。"
+  },
+  {
+    "id": "DE-0C70E4",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 79,
+      "query_lines": [
+        30,
+        31
+      ],
+      "answer_lines": [
+        32,
+        32
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "见微知著",
+        "skill_id": "visual-calculus",
+        "source_label": "见微知著【成功】",
+        "text": "也许超过 12 个?不。只有八双靴子在泥里走来走去。"
+      }
+    ],
+    "review_note": "把来回重叠的工作靴脚印还原成实际的双数。"
+  },
+  {
+    "id": "DE-12E42F",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 430,
+      "query_lines": [
+        8,
+        9
+      ],
+      "answer_lines": [
+        10,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "博学多闻",
+        "skill_id": "encyclopedia",
+        "source_label": "博学多闻【成功】",
+        "text": "红色重燃油只会使用在政府車辆上。或者至少是这样的。"
+      }
+    ],
+    "review_note": "鼻子刚认出燃料，记忆便翻出了它的用车规定。"
+  },
+  {
+    "id": "DE-1A7DCA",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 943,
+      "query_lines": [
+        30,
+        31
+      ],
+      "answer_lines": [
+        32,
+        32
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "能说会道",
+        "skill_id": "rhetoric",
+        "source_label": "能说会道【成功】",
+        "text": "所以他知道蝗虫是一种昆虫。"
+      }
+    ],
+    "review_note": "对方越说不关心，选的那个词越泄露他知道什么。"
+  },
+  {
+    "id": "DE-1AB8AF",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 847,
+      "query_lines": [
+        12,
+        14
+      ],
+      "answer_lines": [
+        15,
+        15
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "钢筋铁骨",
+        "skill_id": "endurance",
+        "source_label": "钢筋铁骨【成功】",
+        "text": "点头已经到达临界点!你无法再承受更多了!"
+      }
+    ],
+    "review_note": "身体把一场点头比赛当成了极限运动。"
+  },
+  {
+    "id": "DE-1E88C2",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 675,
+      "query_lines": [
+        4,
+        8
+      ],
+      "answer_lines": [
+        9,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "疑神疑鬼",
+        "skill_id": "vigilance",
+        "source_label": "疑神疑鬼【成功】",
+        "text": "世界上所有可怕的东西都跟*砰的一声*有关......任何时候都可能会发生。"
+      }
+    ],
+    "review_note": "害羞的鸟吓不住它，鸟名里的那一声响可以。"
+  },
+  {
+    "id": "DE-218F7F",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 324,
+      "query_lines": [
+        21,
+        23
+      ],
+      "answer_lines": [
+        24,
+        25
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "平心定气",
+        "skill_id": "volition",
+        "source_label": "平心定气【成功】",
+        "text": "别这么做。坚强一点。宿醉很快就会消退的。你没必要一直这样做的。"
+      }
+    ],
+    "review_note": "用四句短话顶住宿醉时再来一点的冲动"
+  },
+  {
+    "id": "DE-228565",
+    "track": "quiet",
+    "group": "静默",
+    "source": {
+      "page": 1169,
+      "query_lines": [
+        11,
+        11
+      ],
+      "answer_lines": [
+        12,
+        12
+      ]
+    },
+    "expected": [],
+    "review_note": "问年龄，安德烈只承认自己不是二十岁。",
+    "next_game_reply": "安德烈 — “不是二十。”"
+  },
+  {
+    "id": "DE-26A14F",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 820,
+      "query_lines": [
+        28,
+        29
+      ],
+      "answer_lines": [
+        30,
+        30
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "眼明手巧",
+        "skill_id": "hand-eye-coordination",
+        "source_label": "眼明手巧【成功】",
+        "text": "普通的工厂工艺人造树胶和不锈钢。"
+      }
+    ],
+    "review_note": "视线落到腰间的剑，它先认出了材料和工艺。"
+  },
+  {
+    "id": "DE-2829E2",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 325,
+      "query_lines": [
+        28,
+        29
+      ],
+      "answer_lines": [
+        30,
+        31
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "强身健体",
+        "skill_id": "physical-instrument",
+        "source_label": "强身健体【成功】",
+        "text": "你在干什么?你又不是水族箱里那些肥硕的大鱼。是时候行动起来了。"
+      }
+    ],
+    "review_note": "浴缸里泡白的指头，让它想起一条懒得动的鱼。"
+  },
+  {
+    "id": "DE-300810",
+    "track": "chorus",
+    "group": "合声",
+    "source": {
+      "page": 707,
+      "query_lines": [
+        5,
+        6
+      ],
+      "answer_lines": [
+        7,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "内陆帝国",
+        "skill_id": "intuition",
+        "source_label": "内陆帝国【成功】",
+        "text": "人们在交谈，但你发誓自己听到了风吹时那些黑色枝桠敲打窗户的声音。"
+      },
+      {
+        "speaker": "见微知著",
+        "skill_id": "visual-calculus",
+        "source_label": "见微知著【成功】",
+        "text": "你看到两三丛灌木，簇拥成了一片灌木丛——大概 50 年，就是形成这样的树篱需要的时间。"
+      }
+    ],
+    "review_note": "同望树枝，一位听它敲窗，一位算树篱长了多少年。"
+  },
+  {
+    "id": "DE-30B240",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 701,
+      "query_lines": [
+        29,
+        31
+      ],
+      "answer_lines": [
+        32,
+        33
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "逻辑思维",
+        "skill_id": "logic",
+        "source_label": "逻辑思维【成功】",
+        "text": "里面肯定有什么贵重东西，所以才会费这么大功夫保护它——这扇门确实很牢固。"
+      }
+    ],
+    "review_note": "顺着门闩的分量推断，什么东西值得这样保护。"
+  },
+  {
+    "id": "DE-30C683",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 403,
+      "query_lines": [
+        4,
+        6
+      ],
+      "answer_lines": [
+        7,
+        7
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "鬼祟玲珑",
+        "skill_id": "savoir-faire",
+        "source_label": "鬼祟玲珑【成功】",
+        "text": "好像有人说*偷溜进地下室*?我们应该这么做。"
+      }
+    ],
+    "review_note": "别人听见妈妈不让去，它听见一处能偷偷溜进去的地方。"
+  },
+  {
+    "id": "DE-344019",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 490,
+      "query_lines": [
+        35,
+        37
+      ],
+      "answer_lines": [
+        38,
+        38
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "争强好胜",
+        "skill_id": "ambition",
+        "source_label": "争强好胜【成功】",
+        "text": "再问他一次。"
+      }
+    ],
+    "review_note": "对方请求放低声音，心声却只给出一句追问的命令"
+  },
+  {
+    "id": "DE-3545DB",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 502,
+      "query_lines": [
+        11,
+        12
+      ],
+      "answer_lines": [
+        13,
+        13
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "逻辑思维",
+        "skill_id": "logic",
+        "source_label": "逻辑思维【成功】",
+        "text": "他们可能只是搬走了——或者死了，希望是在别处。"
+      }
+    ],
+    "review_note": "一个满到冒出来的信箱，除了度假还能说明什么。"
+  },
+  {
+    "id": "DE-39469C",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 1183,
+      "query_lines": [
+        33,
+        34
+      ],
+      "answer_lines": [
+        35,
+        36
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "钢筋铁骨",
+        "skill_id": "endurance",
+        "source_label": "钢筋铁骨【成功】",
+        "text": "你的身体正承受着低频率的冲撞，这让你感觉......重获新生。"
+      }
+    ],
+    "review_note": "低音没有变成乐理，先是一下撞在身上。"
+  },
+  {
+    "id": "DE-3B6783",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 1346,
+      "query_lines": [
+        22,
+        22
+      ],
+      "answer_lines": [
+        23,
+        23
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "同舟共济",
+        "skill_id": "esprit-de-corps",
+        "source_label": "同舟共济【成功】",
+        "text": "又摸清了一个细节。我们要成功了，警探。"
+      }
+    ],
+    "review_note": "搭档的笔声和一瞥就是暗号，开口便是我们"
+  },
+  {
+    "id": "DE-3D884E",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 982,
+      "query_lines": [
+        31,
+        32
+      ],
+      "answer_lines": [
+        33,
+        33
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "坚忍不拔",
+        "skill_id": "pain-threshold",
+        "source_label": "坚忍不拔【成功】",
+        "text": "而且两秒钟就恢复过来了?看来并没有真的伤到他。"
+      }
+    ],
+    "review_note": "从揉太阳穴到重新振作，它数的是疼了几秒。"
+  },
+  {
+    "id": "DE-4081A1",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 472,
+      "query_lines": [
+        7,
+        9
+      ],
+      "answer_lines": [
+        10,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "反应速度",
+        "skill_id": "reaction-speed",
+        "source_label": "反应速度【成功】",
+        "text": "别让她自问自答。"
+      }
+    ],
+    "review_note": "对方用反问接过话头，它提醒你现在就把问题拿回来。"
+  },
+  {
+    "id": "DE-45A4FE",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 1074,
+      "query_lines": [
+        33,
+        35
+      ],
+      "answer_lines": [
+        36,
+        36
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "疑神疑鬼",
+        "skill_id": "vigilance",
+        "source_label": "疑神疑鬼【成功】",
+        "text": "不过他曾经有过。很久以前的事。"
+      }
+    ],
+    "review_note": "别人听见保证，它听出了“再也”之前的事。"
+  },
+  {
+    "id": "DE-45C4FF",
+    "track": "quiet",
+    "group": "静默",
+    "source": {
+      "page": 885,
+      "query_lines": [
+        5,
+        5
+      ],
+      "answer_lines": [
+        6,
+        6
+      ]
+    },
+    "expected": [],
+    "review_note": "问姓名，阿西尔自己回答。",
+    "next_game_reply": "阿西尔 —“阿西尔。”"
+  },
+  {
+    "id": "DE-47909E",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 254,
+      "query_lines": [
+        32,
+        34
+      ],
+      "answer_lines": [
+        35,
+        35
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "强身健体",
+        "skill_id": "physical-instrument",
+        "source_label": "强身健体【成功】",
+        "text": "旱冰鞋——不是毒品，哈里。你喜欢这个。"
+      }
+    ],
+    "review_note": "谈的是青少年中心，它听进耳朵的只有旱冰鞋。"
+  },
+  {
+    "id": "DE-4905C5",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 582,
+      "query_lines": [
+        27,
+        29
+      ],
+      "answer_lines": [
+        30,
+        30
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "食髓知味",
+        "skill_id": "electrochemistry",
+        "source_label": "食髓知味【成功】",
+        "text": "啤酒。"
+      }
+    ],
+    "review_note": "两个人在争学位，它用两个字把啤酒单独圈了出来。"
+  },
+  {
+    "id": "DE-4A05C7",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 1128,
+      "query_lines": [
+        28,
+        29
+      ],
+      "answer_lines": [
+        30,
+        30
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "五感发达",
+        "skill_id": "perception",
+        "source_label": "五感发达(听觉)【成功】",
+        "text": "还有人调低了收音机的声音。"
+      }
+    ],
+    "review_note": "敲门有人应答时，它还听出门后的收音机变轻了。"
+  },
+  {
+    "id": "DE-4BDB5F",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 813,
+      "query_lines": [
+        13,
+        15
+      ],
+      "answer_lines": [
+        16,
+        17
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "内陆帝国",
+        "skill_id": "intuition",
+        "source_label": "内陆帝国【成功】",
+        "text": "不好的东西。某人在深夜里的突发奇想。最后一招。一个坏主意。"
+      }
+    ],
+    "review_note": "沙里还没看见实物，就生出一桩深夜坏主意"
+  },
+  {
+    "id": "DE-4CD42D",
+    "track": "quiet",
+    "group": "静默",
+    "source": {
+      "page": 311,
+      "query_lines": [
+        12,
+        12
+      ],
+      "answer_lines": [
+        13,
+        13
+      ]
+    },
+    "expected": [],
+    "review_note": "问欠款，经理接过话报出酒钱。",
+    "next_game_reply": "加尔特，餐厅经理 — “酒水费用一共 30 雷亚尔。”"
+  },
+  {
+    "id": "DE-4DEE6B",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 989,
+      "query_lines": [
+        11,
+        12
+      ],
+      "answer_lines": [
+        13,
+        14
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "通情达理",
+        "skill_id": "empathy",
+        "source_label": "通情达理【成功】",
+        "text": "他的手臂抬高了几秒，好像打算把手搭在你的肩膀上。他没有这么做，不过意图是有的......"
+      }
+    ],
+    "review_note": "从一只抬起却没搭上肩膀的手读出安慰"
+  },
+  {
+    "id": "DE-4F5E90",
+    "track": "chorus",
+    "group": "合声",
+    "source": {
+      "page": 1094,
+      "query_lines": [
+        27,
+        29
+      ],
+      "answer_lines": [
+        30,
+        32
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "五感发达",
+        "skill_id": "perception",
+        "source_label": "五感发达(视觉)【成功】",
+        "text": "在那片黑暗中，只能依稀辨别出一个十字形的椽木，塔楼的大部分都消失在了它的阴影中。"
+      },
+      {
+        "speaker": "内陆帝国",
+        "skill_id": "intuition",
+        "source_label": "内陆帝国【成功】",
+        "text": "奇怪的东西可能会在黑暗中繁茂生长......"
+      }
+    ],
+    "review_note": "同一片黑暗，一个认出椽木，另一个猜那里还长着什么。"
+  },
+  {
+    "id": "DE-5250EE",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 1007,
+      "query_lines": [
+        14,
+        17
+      ],
+      "answer_lines": [
+        18,
+        18
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "博学多闻",
+        "skill_id": "encyclopedia",
+        "source_label": "博学多闻【成功】",
+        "text": "哦耶，我就是为此而生的。"
+      }
+    ],
+    "review_note": "别人听到突击考试发怵，这个声音却等到了主场。"
+  },
+  {
+    "id": "DE-5D92D1",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 166,
+      "query_lines": [
+        7,
+        8
+      ],
+      "answer_lines": [
+        9,
+        10
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "能工巧匠",
+        "skill_id": "interfacing",
+        "source_label": "能工巧匠【成功】",
+        "text": "这就意味着你可以阅读水印里的信息，只需要把灯打开就行。"
+      }
+    ],
+    "review_note": "一听说车灯照得出水印，它就想到了这盏灯的实际用途。"
+  },
+  {
+    "id": "DE-5EAC03",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 708,
+      "query_lines": [
+        13,
+        14
+      ],
+      "answer_lines": [
+        15,
+        16
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "争强好胜",
+        "skill_id": "ambition",
+        "source_label": "争强好胜【成功】",
+        "text": "男人说话时周围一片沉默——不像提图斯，他们*害怕*他。这就是他所赢得的尊重。"
+      }
+    ],
+    "review_note": "借众人的沉默衡量特奥的威信，把害怕读成尊重"
+  },
+  {
+    "id": "DE-680406",
+    "track": "object",
+    "group": "物件",
+    "source": {
+      "page": 32,
+      "query_lines": [
+        20,
+        20
+      ],
+      "answer_lines": [
+        21,
+        22
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "恐怖领带",
+        "skill_id": null,
+        "source_label": "恐怖领带",
+        "text": "没人这么说，没人说过领带会说话一不然也太可笑了。只是......你应该逮捕他，这样*比较好*，他想拿你的钱。"
+      }
+    ],
+    "review_note": "领带亲口否认领带会说话，转头就掺和起钱的事。"
+  },
+  {
+    "id": "DE-6E8B54",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 1269,
+      "query_lines": [
+        22,
+        24
+      ],
+      "answer_lines": [
+        25,
+        26
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "从容自若",
+        "skill_id": "composure",
+        "source_label": "从容自若【成功】",
+        "text": "他试着维持自己那副快乐的模样，不过内在的悲伤在他布满皱纹的脸上投射下深深的阴影。"
+      }
+    ],
+    "review_note": "老人说起离去的同伴，它看出那个笑容是费力挤出来的。"
+  },
+  {
+    "id": "DE-721F22",
+    "track": "object",
+    "group": "物件",
+    "source": {
+      "page": 367,
+      "query_lines": [
+        4,
+        4
+      ],
+      "answer_lines": [
+        5,
+        5
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "邮筒",
+        "skill_id": null,
+        "source_label": "邮筒",
+        "text": "邮筒不知道怎么爷们一点，它只是一个静物。"
+      }
+    ],
+    "review_note": "邮筒被要求像个男子汉，它连怎么当都不知道。"
+  },
+  {
+    "id": "DE-802CBC",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 12,
+      "query_lines": [
+        32,
+        34
+      ],
+      "answer_lines": [
+        35,
+        35
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "坚忍不拔",
+        "skill_id": "pain-threshold",
+        "source_label": "坚忍不拔【成功】",
+        "text": "这只是宿醉引起的一点光敏性。不用反应地这么激烈。"
+      }
+    ],
+    "review_note": "吊扇喊着光子烧穿了脑袋，它只认出宿醉后的怕光。"
+  },
+  {
+    "id": "DE-861FCF",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 401,
+      "query_lines": [
+        17,
+        19
+      ],
+      "answer_lines": [
+        20,
+        21
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "天人感应",
+        "skill_id": "shivers",
+        "source_label": "天人感应【成功】",
+        "text": "海岸吹来一阵狂风，像针一般刺痛的狂风。它将一栋钻块和灰浆组成的建筑团团围住。某个地方，喧闹的声响穿过蜂巢一般的教室。"
+      }
+    ],
+    "review_note": "从冻红的鼻子移到远处校园，让风穿过两地。"
+  },
+  {
+    "id": "DE-8890A3",
+    "track": "over-cap",
+    "group": "合声",
+    "source": {
+      "page": 619,
+      "query_lines": [
+        6,
+        7
+      ],
+      "answer_lines": [
+        8,
+        13
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "强身健体",
+        "skill_id": "physical-instrument",
+        "source_label": "强身健体【失败】",
+        "text": "你设法把它从地上提了起来，但是杠铃感觉有些摇晃，很是危险，你的双手开始出汗打滑。结果你根本不是什么野兽，只是个体型糟糕的老男人。"
+      },
+      {
+        "speaker": "内陆帝国",
+        "skill_id": "intuition",
+        "source_label": "内陆帝国【成功】",
+        "text": "看见没，看见没!这个地方被诅咒了!"
+      },
+      {
+        "speaker": "钢筋铁骨",
+        "skill_id": "endurance",
+        "source_label": "钢筋铁骨【成功】",
+        "text": "就连你的身体也辜负了你。你没伤到自己简直就是奇迹。"
+      },
+      {
+        "speaker": "逻辑思维",
+        "skill_id": "logic",
+        "source_label": "逻辑思维【成功】",
+        "text": "也许砸破那扇后门不是个好主意"
+      }
+    ],
+    "review_note": "身体打滑，直觉怪罪诅咒，耐力和逻辑接连插嘴。"
+  },
+  {
+    "id": "DE-88EB9C",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 1228,
+      "query_lines": [
+        19,
+        20
+      ],
+      "answer_lines": [
+        21,
+        21
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "平心定气",
+        "skill_id": "volition",
+        "source_label": "平心定气【成功】",
+        "text": "控制好你自己。现在他需要你的支持。"
+      }
+    ],
+    "review_note": "先叫自己稳住，再把注意力交给看着血迹的搭档"
+  },
+  {
+    "id": "DE-8D45D2",
+    "track": "chorus",
+    "group": "合声",
+    "source": {
+      "page": 869,
+      "query_lines": [
+        27,
+        29
+      ],
+      "answer_lines": [
+        30,
+        33
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "能说会道",
+        "skill_id": "rhetoric",
+        "source_label": "能说会道【成功】",
+        "text": "*......我们有什么好讨论的?*他本想这么说，不过既然你提出要帮忙，他还是决定不这么做了。"
+      },
+      {
+        "speaker": "循循善诱",
+        "skill_id": "suggestion",
+        "source_label": "循循善诱【成功】",
+        "text": "你需要向他打听一些特定的神秘动物——你从莉娜，或是他的朋友盖理那里听到的神秘动物。他不会*就这么*轻易说话的。"
+      }
+    ],
+    "review_note": "一位续上没出口的半句话，另一位在找让他开口的话头。"
+  },
+  {
+    "id": "DE-9AD0FB",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 366,
+      "query_lines": [
+        15,
+        17
+      ],
+      "answer_lines": [
+        18,
+        18
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "食髓知味",
+        "skill_id": "electrochemistry",
+        "source_label": "食髓知味【成功】",
+        "text": "值得尊敬。你放弃了自己的部分血液——都是为了他们。"
+      }
+    ],
+    "review_note": "把洒掉的酒算成捐出去的血，这才舍得说一声敬重。"
+  },
+  {
+    "id": "DE-A6AEA2",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 50,
+      "query_lines": [
+        25,
+        26
+      ],
+      "answer_lines": [
+        27,
+        28
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "反应速度",
+        "skill_id": "reaction-speed",
+        "source_label": "反应速度【成功】",
+        "text": "来吧—乘着无线电还调在狂飙怪人 FM 的时候，再把它打开!"
+      }
+    ],
+    "review_note": "对方刚装作不认识这频道，它就想趁还没换台拆穿他。"
+  },
+  {
+    "id": "DE-AF9B8D",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 813,
+      "query_lines": [
+        8,
+        8
+      ],
+      "answer_lines": [
+        9,
+        9
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "见微知著",
+        "skill_id": "visual-calculus",
+        "source_label": "见微知著【成功】",
+        "text": "旁边地板的边缘好像被划过。"
+      }
+    ],
+    "review_note": "顺着没对齐的木板看向邻板，找到边缘的划痕。"
+  },
+  {
+    "id": "DE-B62077",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 705,
+      "query_lines": [
+        23,
+        24
+      ],
+      "answer_lines": [
+        25,
+        25
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "故弄玄虚",
+        "skill_id": "drama",
+        "source_label": "故弄玄虚【成功】",
+        "text": "他不喜欢。"
+      }
+    ],
+    "review_note": "喜欢连说两遍，人却要走，拆穿只用四个字。"
+  },
+  {
+    "id": "DE-BF87F0",
+    "track": "quiet",
+    "group": "静默",
+    "source": {
+      "page": 1130,
+      "query_lines": [
+        21,
+        21
+      ],
+      "answer_lines": [
+        22,
+        22
+      ]
+    },
+    "expected": [],
+    "review_note": "问图书馆叫什么，由熟悉那条街的人答话。",
+    "next_game_reply": "女工人 — “哦，在加姆洛克。就是麦罗埃街上那个。我不知道官方名称是什么。”"
+  },
+  {
+    "id": "DE-C0EE25",
+    "track": "chorus",
+    "group": "合声",
+    "source": {
+      "page": 924,
+      "query_lines": [
+        17,
+        18
+      ],
+      "answer_lines": [
+        19,
+        22
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "天人感应",
+        "skill_id": "shivers",
+        "source_label": "天人感应【成功】",
+        "text": "高高的上空，东边的方向，寒风吹拂过一只早起夜莺的羽毛。它降落在一座高大建筑的岩壁上，鸟嘴是银灰色的。"
+      },
+      {
+        "speaker": "博学多闻",
+        "skill_id": "encyclopedia",
+        "source_label": "博学多闻【成功】",
+        "text": "一只银色小鸟......感觉有种奇怪的熟悉感。这是一种表达方式吗?如果是的话，又是什么呢?然后你的思想开了个小差，这种想法消失了。"
+      }
+    ],
+    "review_note": "银色的鸟先飞进远方，才变成一个记不起出处的典故。"
+  },
+  {
+    "id": "DE-D04DE9",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 448,
+      "query_lines": [
+        12,
+        14
+      ],
+      "answer_lines": [
+        15,
+        17
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "同舟共济",
+        "skill_id": "esprit-de-corps",
+        "source_label": "同舟共济【成功】",
+        "text": "打字机按键的咔哒声充斥着丝绸制造厂的大厅——那里是41 分局。查德·提尔布鲁克按下了输入键。外面*精灵小子*威廉姆斯警官嘭的一声关上了装甲車的大门......"
+      }
+    ],
+    "review_note": "公民武装一词切到分局里打字和关车门的声音"
+  },
+  {
+    "id": "DE-D1DE42",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 364,
+      "query_lines": [
+        1,
+        1
+      ],
+      "answer_lines": [
+        2,
+        2
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "眼明手巧",
+        "skill_id": "hand-eye-coordination",
+        "source_label": "眼明手巧【成功】",
+        "text": "当你看着它们，突然感觉到你的食指反射性地收缩了三次。"
+      }
+    ],
+    "review_note": "眼睛扫到三个孔，食指已经跟着收缩了三次。"
+  },
+  {
+    "id": "DE-D34C1B",
+    "track": "skill",
+    "group": "体格",
+    "source": {
+      "page": 665,
+      "query_lines": [
+        16,
+        17
+      ],
+      "answer_lines": [
+        18,
+        18
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "天人感应",
+        "skill_id": "shivers",
+        "source_label": "天人感应【成功】",
+        "text": "出来吧。"
+      }
+    ],
+    "review_note": "风拍响百叶窗，它只用三个字叫你出去。"
+  },
+  {
+    "id": "DE-D50B41",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 805,
+      "query_lines": [
+        1,
+        4
+      ],
+      "answer_lines": [
+        5,
+        5
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "标新立异",
+        "skill_id": "conceptualization",
+        "source_label": "标新立异【成功】",
+        "text": "对于一首儿歌来说，它有点糟糕。即便它是一首摇篮曲。"
+      }
+    ],
+    "review_note": "光听儿歌的名字，心里的乐评人便忍不住挑刺。"
+  },
+  {
+    "id": "DE-D642FF",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 1352,
+      "query_lines": [
+        22,
+        26
+      ],
+      "answer_lines": [
+        27,
+        27
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "鬼祟玲珑",
+        "skill_id": "savoir-faire",
+        "source_label": "鬼祟玲珑【成功】",
+        "text": "不!闪光灯会吓跑那个生物的!马上警告他!"
+      }
+    ],
+    "review_note": "看见相机对着竹节虫，它先想到闪光会惊动它。"
+  },
+  {
+    "id": "DE-DE1A37",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 25,
+      "query_lines": [
+        1,
+        1
+      ],
+      "answer_lines": [
+        2,
+        2
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "标新立异",
+        "skill_id": "conceptualization",
+        "source_label": "标新立异【失败】",
+        "text": "拉斐尔·安普罗修斯·库斯托。"
+      }
+    ],
+    "review_note": "给自己起名时用力过猛，一张嘴就像在报幕。"
+  },
+  {
+    "id": "DE-E437F1",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 835,
+      "query_lines": [
+        31,
+        33
+      ],
+      "answer_lines": [
+        34,
+        35
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "循循善诱",
+        "skill_id": "suggestion",
+        "source_label": "循循善诱【成功】",
+        "text": "如果警探的工作不是一场精心设计的游戏，那又会是什么呢?你需要逻辑推理，留心细节，还有分析对手动机的能力......"
+      }
+    ],
+    "review_note": "拿侦探工作里的推理和观察替一场游戏找个说辞"
+  },
+  {
+    "id": "DE-EF7D75",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 12,
+      "query_lines": [
+        27,
+        28
+      ],
+      "answer_lines": [
+        29,
+        31
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "内陆帝国",
+        "skill_id": "intuition",
+        "source_label": "内陆帝国【成功】",
+        "text": "或者它被放在那里是一种惩罚?你觉得这个生物好像是你的*朋友*，想要重新回到你的脖子上。这样你和它就能一起在这个奇怪的世界继续冒险!"
+      }
+    ],
+    "review_note": "让挂在扇叶上的领带盼着回到朋友脖子上"
+  },
+  {
+    "id": "DE-F461F5",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 674,
+      "query_lines": [
+        26,
+        30
+      ],
+      "answer_lines": [
+        31,
+        31
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "故弄玄虚",
+        "skill_id": "drama",
+        "source_label": "故弄玄虚【成功】",
+        "text": "表演?哦耶，小鸟不错啊!"
+      }
+    ],
+    "review_note": "别人操心尖叫和邻居，它只听见鸟也爱上台。"
+  },
+  {
+    "id": "DE-F935E5",
+    "track": "skill",
+    "group": "精神",
+    "source": {
+      "page": 516,
+      "query_lines": [
+        19,
+        21
+      ],
+      "answer_lines": [
+        22,
+        22
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "循循善诱",
+        "skill_id": "suggestion",
+        "source_label": "循循善诱【成功】",
+        "text": "她真心希望你去，就是现在。别逼她问出来。"
+      }
+    ],
+    "review_note": "听出问句里未说出口的请求，劝你别让她再求"
+  },
+  {
+    "id": "DE-F9CEDD",
+    "track": "skill",
+    "group": "智力",
+    "source": {
+      "page": 955,
+      "query_lines": [
+        10,
+        11
+      ],
+      "answer_lines": [
+        12,
+        12
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "能说会道",
+        "skill_id": "rhetoric",
+        "source_label": "能说会道【成功】",
+        "text": "只是候选成员永远也不会成为*正式*会员，是吧?"
+      }
+    ],
+    "review_note": "抓住候选二字，听出肯定答复把承诺推远了。"
+  },
+  {
+    "id": "DE-FA0D5D",
+    "track": "skill",
+    "group": "身手",
+    "source": {
+      "page": 632,
+      "query_lines": [
+        12,
+        14
+      ],
+      "answer_lines": [
+        15,
+        16
+      ]
+    },
+    "expected": [
+      {
+        "speaker": "能工巧匠",
+        "skill_id": "interfacing",
+        "source_label": "能工巧匠【成功】",
+        "text": "不行——你需要别的东西，某种*超级*撬棍。根本都不用试着用普通的撬棍，你只是在浪费时间。"
+      }
+    ],
+    "review_note": "手指抓不住冻死的盖子，它立刻判断普通工具不够用。"
+  }
+]

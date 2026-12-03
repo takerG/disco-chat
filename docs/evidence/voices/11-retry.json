@@ -1,0 +1,107 @@
+{
+  "id": "11",
+  "query": "旧工牌在抽屉里翻了个面，照片朝下。我离职都半年了，怎么还觉得它在给我记迟到？扔掉它又舍不得。",
+  "calls": [
+    {
+      "kind": "assistant",
+      "requestedModel": "deepseek-flash",
+      "toolCount": 0,
+      "startedAt": "2026-12-02T12:50:34.405Z",
+      "httpStatus": 200,
+      "reportedModel": "deepseek-v4-flash",
+      "complete": true,
+      "finishedAt": "2026-12-02T12:50:36.013Z"
+    },
+    {
+      "kind": "route",
+      "requestedModel": "deepseek-flash",
+      "toolCount": 0,
+      "startedAt": "2026-12-02T12:50:34.410Z",
+      "httpStatus": 200,
+      "reportedModel": "deepseek-v4-flash",
+      "complete": true,
+      "output": [
+        {
+          "voiceId": "intuition",
+          "relevance": 0.9,
+          "importance": 0.85,
+          "reason": "旧工牌被留了半年，翻面朝下像未说完的告别",
+          "suggestedPerspective": "工牌不谈迟到，只记得被摘下来那天放进抽屉的位置"
+        }
+      ],
+      "format": "guest",
+      "guest": {
+        "name": "旧工牌",
+        "anchor": "旧工牌在抽屉里翻了个面，照片朝下"
+      },
+      "finishedAt": "2026-12-02T12:50:35.819Z"
+    },
+    {
+      "kind": "generate",
+      "requestedModel": "deepseek-flash",
+      "toolCount": 0,
+      "startedAt": "2026-12-02T12:50:35.839Z",
+      "httpStatus": 200,
+      "reportedModel": "deepseek-v4-flash",
+      "complete": true,
+      "output": [
+        {
+          "voiceId": "intuition",
+          "content": "照片朝下不是我嫌你。抽屉里黑，我只记得被推进来接住我的那格木头。你若真把我扔了，倒想问问：是哪只手先松的？"
+        }
+      ],
+      "finishedAt": "2026-12-02T12:50:36.795Z"
+    }
+  ],
+  "startedAt": "2026-12-02T12:50:34.223Z",
+  "sessionId": "session-d0b4d651-eb8a-4e98-b323-b9a166c18eaf",
+  "seq": 8,
+  "hostOutcome": "completed",
+  "messages": [
+    {
+      "schemaVersion": 1,
+      "id": "[\"session-d0b4d651-eb8a-4e98-b323-b9a166c18eaf\",8,\"intuition\"]",
+      "source": "inner-voices",
+      "sessionId": "session-d0b4d651-eb8a-4e98-b323-b9a166c18eaf",
+      "turn": 1,
+      "turnId": "1",
+      "triggerEventId": "8",
+      "voiceId": "intuition",
+      "guest": {
+        "name": "旧工牌",
+        "anchor": "旧工牌在抽屉里翻了个面，照片朝下"
+      },
+      "content": "照片朝下不是我嫌你。抽屉里黑，我只记得被推进来接住我的那格木头。你若真把我扔了，倒想问问：是哪只手先松的？",
+      "createdAt": 1796215836798,
+      "check": {
+        "type": "passive",
+        "success": true,
+        "score": 0.784447773374943,
+        "threshold": 0.7
+      },
+      "locale": "zh",
+      "visual": {
+        "color": "#A27AB8",
+        "portrait": "intuition",
+        "name": "Inland Empire",
+        "displayName": "内陆帝国"
+      },
+      "appearance": {
+        "showPortrait": true,
+        "showCheckResult": true,
+        "showScore": false,
+        "compactMode": false
+      }
+    }
+  ],
+  "visible": [
+    {
+      "id": "intuition",
+      "title": "旧工牌 · 内陆帝国",
+      "content": "照片朝下不是我嫌你。抽屉里黑，我只记得被推进来接住我的那格木头。你若真把我扔了，倒想问问：是哪只手先松的？"
+    }
+  ],
+  "screenshot": "11.png",
+  "outcome": "voices-visible",
+  "finishedAt": "2026-12-02T12:50:36.900Z"
+}

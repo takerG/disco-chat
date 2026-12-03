@@ -156,6 +156,7 @@ try {
   const screenshot = resolve(process.env.DSH_SCREENSHOT || join(project, 'test-results', 'inner-voices-fixture.png'))
   await mkdir(dirname(screenshot), { recursive: true })
   await page.screenshot({ path: screenshot })
+  await page.getByRole('button', { name: 'Collapse sidebar', exact: true }).click()
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.setViewportSize({ width: 390, height: 844 })
   const narrowCard = page.locator('[data-inner-voice="logic"]')
@@ -169,7 +170,21 @@ try {
       && rect.left >= 0 && rect.right <= innerWidth + 1 && rect.width > 100
       && text.scrollWidth <= text.clientWidth + 1 && range.getClientRects().length >= 2
   }), 'role text should wrap within the narrow dark viewport')
+  const { contentHeight, portraitHeight, centerOffset } = await narrowCard.evaluate(el => {
+    const portrait = el.querySelector('img').getBoundingClientRect()
+    const content = el.querySelector('[data-inner-voice-content]').parentElement.getBoundingClientRect()
+    return { contentHeight: content.height, portraitHeight: portrait.height,
+      centerOffset: (portrait.top + portrait.bottom - content.top - content.bottom) / 2 }
+  })
+  assert.ok(contentHeight > portraitHeight, 'wrapped heading and body must be taller than the portrait')
+  assert.ok(Math.abs(centerOffset) <= 1, 'portrait is ' + centerOffset + 'px from the center of the text block')
+  await until(() => narrowCard.locator('img').evaluate(img => {
+    const r = img.getBoundingClientRect()
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === img
+  }), 'portrait must be visible in the narrow viewport')
+  await narrowCard.screenshot({ path: join(dirname(screenshot), 'voice-center.png') })
   await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: 'Open sidebar', exact: true }).click()
   await page.emulateMedia({ colorScheme: null })
   await page.reload()
   await voice('logic', viewpoints.logic, /Passive check/)

@@ -25,7 +25,7 @@ export function VoiceCard({ message }: { message: VoiceMessage }) {
   return h('article', {
     'data-inner-voice': message.voiceId, 'data-message-id': message.id, 'aria-label': title,
     style: {
-      display: 'flex', alignItems: 'flex-start', gap: appearance.compactMode ? 8 : 12,
+      display: 'flex', alignItems: 'center', gap: appearance.compactMode ? 8 : 12,
       minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', color: 'inherit',
       borderInlineStart: '3px solid ' + visual.color,
       padding: appearance.compactMode ? '6px 10px' : '10px 14px',

@@ -9,7 +9,7 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 ```sh
 npm ci
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.1.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.2.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 

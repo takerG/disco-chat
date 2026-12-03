@@ -63,6 +63,8 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 
 真实验收在发布版 DSH Web 0.2.2-rc.5 的独立 profile 安装 tgz，用原生输入框提交每条 query，通过插件历史接口和浏览器内实际渲染的卡片逐字核对。主对话与插件均通过真实模型服务，验收关闭宿主工具。为复用本机旧版 DSH 已配置的模型，验收进程通过仅监听回环地址的桥接调用官方 `@deepseek-ai/dsh-llm-deepseek@0.1.0-rc.6` 的 `ctx.llm.stream()`，由该适配器向官方端点请求 `deepseek-v4-flash`。旧适配器仅在验收进程内运行。已配置当前 DSH 的用户直接沿用 Web 当前会话模型。原始 query、预期、实测台词、沉默原因和截图见[逐条验收](voice-copy-live.zh.md)。
 
-## v0.2.1 头像与历史卡片
+## 头像与历史卡片
 
-24 幅技能肖像及九幅物件画随客户端打包。`src/core/portraits.ts` 先用 `guest.name` 找物件，再用 `guest.anchor` 中的原文匹配。两者都无法确定物件时，返回所属角色的肖像。自定义角色在注册时解析肖像 ID，新消息用 `visual.portrait` 保存该选择。旧消息缺少肖像 ID 时，渲染器仍可用已有的角色 ID 和保存的名字选图。`src/renderer/portraits.ts` 将这些 ID 映射到随包内嵌的 JPEG。历史回放也使用本地规则，无需调用模型或请求图片服务。[头像 ID 与匹配顺序](voice-catalog.zh.md#头像库)
+24 幅技能肖像及九幅物件画随客户端打包。自 v0.2.3 起，24 项技能与冰箱使用 PDF 原图。已有卡片按保存的肖像 ID 显示新版图像。[图像来源](../assets/portraits/art-direction.md)
+
+`src/core/portraits.ts` 先用 `guest.name` 找物件，再用 `guest.anchor` 中的原文匹配。两者都无法确定物件时，返回所属角色的肖像。自定义角色在注册时解析肖像 ID，新消息用 `visual.portrait` 保存该选择。旧消息缺少肖像 ID 时，渲染器仍可用已有的角色 ID 和保存的名字选图。`src/renderer/portraits.ts` 将这些 ID 映射到随包内嵌的 JPEG。历史回放也使用本地规则，无需调用模型或请求图片服务。[头像 ID 与匹配顺序](voice-catalog.zh.md#头像库)

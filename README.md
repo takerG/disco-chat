@@ -9,7 +9,7 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 ```sh
 npm ci
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.0.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.1.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
@@ -44,7 +44,9 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web --patch "$PWD/examples/config.yaml"
 ```
 
-在该文件的 `config.personas` 数组中加入角色定义，字段参见 [Logic 的完整定义](personas/logic.json)。为角色指定唯一的小写 ID、名称、认知特长、偏见、触发线索、人格提示和主题色。`visual.portrait` 可引用六个内置肖像的 ID，自定义 ID 使用带主题色的字母头像。增加自带图片的发行包时，把图片放在 `assets/portraits/`，并在 `src/renderer/card.ts` 的肖像表中注册。无效、重名的配置角色会被单独跳过。
+在 `config.personas` 数组中加入角色定义，为它指定唯一的小写 ID、名称、认知特长、偏见、触发线索、人格提示和主题色。无效、重名的配置角色会被单独跳过。[Logic 的完整定义](personas/logic.json)
+
+24 项固定技能各有一幅专属肖像。自定义角色的 `visual.portrait` 可以填写技能 ID，也可以选用九幅物件画，例如用 `object-key` 指定钥匙。省略此字段或填入未收录的 ID 时，插件会按角色名称和定义在本地选图。客串角色优先使用与眼前物件匹配的画，例如旧工牌会显示工牌图。可用 ID 与回退规则见[角色与头像目录](docs/voice-catalog.zh.md#头像库)。
 
 阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，内置技能的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。超时默认 8 秒，覆盖一次检定的两个模型阶段。
 
@@ -73,7 +75,7 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 | `src/core/` | 配置、角色注册、路由、评分、调度、生成、状态协议 |
 | `src/adapters/dsh/` | 宿主生命周期、命令、模型流、持久化与经鉴权的历史读取 |
 | `src/renderer/`、`src/message.ts` | Conversation Node、卡片、结构化消息和运行时校验 |
-| `personas/`、`assets/portraits/` | 24 项技能的定义及六幅原创肖像 |
+| `personas/`、`assets/portraits/` | 24 项技能的定义和专属肖像，以及九幅供客串和自定义角色使用的物件画 |
 | `tests/`、`tests/e2e/` | 核心与宿主接口测试、可重复的真实浏览器验收 |
 | `cordis.patch.yml`、`scripts/build.mjs` | 独立安装清单、宿主与 Web 两个产物的构建 |
 
@@ -85,4 +87,4 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 
 评审游戏角色的中文声线时，使用[游戏原文评测集](docs/disco-source-eval.zh.md)。59 条输入与参考答句逐条对应 PDF 页码，输入文件可单独交给模型。
 
-本项目新增的代码与六幅原创占位肖像按 MIT 许可分发。肖像用文本提示生成，随包内嵌，不发起图片网络请求。[LICENSE](LICENSE)
+本项目新增的代码及原创头像按 MIT 许可分发。客户端从安装包内读取图像，离线也能显示。[LICENSE](LICENSE)

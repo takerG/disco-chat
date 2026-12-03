@@ -30,7 +30,7 @@
 | 主动命令 | `ctx.commands.register({name, description, input, handler})`。DSH 在调用 handler 前写 `command/run`，在结束时写 `command/done`。通过 `commandId` 关联真实命令与 seq。`agent.model.current()`、`ctx.agents.turnBoundaryOf(session).lastTurn` 可用于恢复后的主动检定。命令本身不会启动宿主模型回合。 | `packages/interaction/commands/src/{index,types}.ts`、`packages/core/agent/src/{index,model-selection}.ts` |
 | 角色数据与并发 | `await ctx.storageDomain.open(defineDomain(...))` 使用 `inner_voices` 域、schemaVersion 1、per-record 布局。单个会话记录校验失败时恢复该会话的默认状态。整个存储域无法打开时只记录固定错误码并跳过本插件初始化，宿主仍可启动。启用状态、等级、次数、冷却、调用计数及已经展示的观点按会话保存。对同一会话的首次创建和后续读改写共用一条写队列。宿主确认持久化后才返回角色卡片。 | `packages/storage/storage-domain/src/{index,spec,domain}.ts`、`packages/bundle/base/cordis.patch.yml` |
 | Chat 布局和顺序 | `ConversationNodeDefinition.match/start/update/buildViewNode` 按真实 `user/message` 或 `/voices check` 的 `command/run` 定位。采用 `anchorSeq = seq + 0.1`、`groupTree: 'turn'`、`visibility: 'visible'`。同一触发点内的每个角色是具有稳定 ID 的独立卡片。默认工作详情折叠时也可见。 | `packages/client/ui-goal/src/client/goal-command-input.ts`、`packages/client/ui-chat/src/client/contract/group-tree.ts`、`packages/client/ui-chat/src/client/chat/ChatView.module.css` |
-| 图像和外观 | 包内嵌六张原创 JPEG。快照保存当时的名称、色值、肖像 ID 与显示选项，角色删除后仍能回放历史文字。角色内容作为 React 文本渲染。未知肖像使用字母占位。 | `packages/client/tsdown.client.ts`、`packages/client/ui-chat/src/client/contract/slots.ts` |
+| 图像和外观 | Web 包内嵌 24 幅技能肖像和九幅物件画。卡片依据消息中的角色外观和客串信息在本地选图。快照保留当时的名称、色值、肖像 ID 与显示选项，角色删除后仍能回放历史文字。角色内容作为 React 文本渲染。 | `packages/client/tsdown.client.ts`、`packages/client/ui-chat/src/client/contract/slots.ts` |
 
 `system-prompt/assemble` 属于主 Agent 系统提示组装，`agent/turn-stopping` 可影响是否继续执行，`agent/assistant-stream` 用于助手的流式输出。MVP 使用独立、无工具的辅助模型调用。整个实现无需 steering、subagent 或修改宿主源码。[官方生命周期与扩展示例](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/docs/cookbook/extension-cookbook.md)
 
@@ -59,6 +59,10 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 
 ## v0.2.0 角色、客串及真机文案验收
 
-`src/core/registry.ts` 加载游戏稿第 2 页的四类 24 项技能并解析历史别名。`src/core/model.ts` 在原有 Route、Generate 两次调用中完成选角和写作。`src/core/selection.ts` 校验临时角色所依附的原词并限制每个事件至多一个。`src/message.ts` 的可选 `guest: {name, anchor}` 与文案一起持久化；`src/renderer/card.ts` 显示「临时名 · 所属技能」。历史卡使用当时保存的名称。开关、等级、冷却都归属于固定技能。新技能使用有辨识色的双字头像，六幅原有肖像继续沿用。表和命令示例见[角色表](voice-catalog.zh.md)。
+`src/core/registry.ts` 加载游戏稿第 2 页的四类 24 项技能并解析历史别名。`src/core/model.ts` 在原有 Route、Generate 两次调用中完成选角和写作。`src/core/selection.ts` 校验临时角色所依附的原词并限制每个事件至多一个。`src/message.ts` 的可选 `guest: {name, anchor}` 与文案一起持久化。`src/renderer/card.ts` 显示「临时名 · 所属技能」。历史卡使用当时保存的名称。开关、等级、冷却都归属于固定技能。表和命令示例见[角色表](voice-catalog.zh.md)。
 
 真实验收在发布版 DSH Web 0.2.2-rc.5 的独立 profile 安装 tgz，用原生输入框提交每条 query，通过插件历史接口和浏览器内实际渲染的卡片逐字核对。主对话与插件均通过真实模型服务，验收关闭宿主工具。为复用本机旧版 DSH 已配置的模型，验收进程通过仅监听回环地址的桥接调用官方 `@deepseek-ai/dsh-llm-deepseek@0.1.0-rc.6` 的 `ctx.llm.stream()`，由该适配器向官方端点请求 `deepseek-v4-flash`。旧适配器仅在验收进程内运行。已配置当前 DSH 的用户直接沿用 Web 当前会话模型。原始 query、预期、实测台词、沉默原因和截图见[逐条验收](voice-copy-live.zh.md)。
+
+## v0.2.1 头像与历史卡片
+
+24 幅技能肖像及九幅物件画随客户端打包。`src/core/portraits.ts` 先用 `guest.name` 找物件，再用 `guest.anchor` 中的原文匹配。两者都无法确定物件时，返回所属角色的肖像。自定义角色在注册时解析肖像 ID，新消息用 `visual.portrait` 保存该选择。旧消息缺少肖像 ID 时，渲染器仍可用已有的角色 ID 和保存的名字选图。`src/renderer/portraits.ts` 将这些 ID 映射到随包内嵌的 JPEG。历史回放也使用本地规则，无需调用模型或请求图片服务。[头像 ID 与匹配顺序](voice-catalog.zh.md#头像库)

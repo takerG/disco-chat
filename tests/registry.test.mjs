@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
@@ -17,32 +18,78 @@ const require = createRequire(import.meta.url)
 const client = await readFile(new URL('../dist/client.js', import.meta.url), 'utf8')
 runInNewContext(client, { window: { __ModuleLoader__: { load(module) { card = module.factory(require).VoiceCard } } } })
 
-test('six legacy IDs retain distinct portraits and the other skills have unique legible monograms', async () => {
-  const registry = buildRegistry()
-  const illustrated = new Set(['logic', 'intuition', 'ambition', 'vigilance', 'empathy', 'volition'])
-  const monograms = new Set()
-  const imageSources = new Set()
-  for (const voice of registry.values()) {
+const legacyPortraits = {
+  ambition: '84976c60b888e1e6f3353c8306bf6d461dcb8cec46e7587962c3535ae64aba91',
+  empathy: '64fafc9ff5c69d4605f44572c684b02cdcdd28f348c3741b8c2bb59ea0d75726',
+  intuition: 'a08afa8f80cc91970938bb92888f2af081378635abac59d7670886acedc9499e',
+  logic: 'b40c3aa9256638a5fea10f8c725c0e23db032c6a3195f168470f348e3dee0787',
+  vigilance: '3021a73242d541634538cd798c22ad898e213353457a478610aad934a3219044',
+  volition: '9a3d694214db9ce65de16d8aa7983bd5da87cb957429cc50586befb4849eff59',
+}
+const objectNames = {
+  badge: '工牌', key: '钥匙', letter: '信封', fridge: '冰箱', clock: '闹钟',
+  phone: '手机', clothing: '围巾', transit: '车票', light: '台灯',
+}
+async function assertImage(article, key) {
+  const img = article.props.children[0]
+  assert.equal(img.type, 'img', key)
+  const bytes = await readFile(new URL('../assets/portraits/' + key + '.jpg', import.meta.url))
+  assert.equal(bytes.readUInt16BE(0), 0xffd8, key + ' must contain a JPEG')
+  assert.equal(img.props.src, 'data:image/jpeg;base64,' + bytes.toString('base64'), key)
+  return createHash('sha256').update(bytes).digest('hex')
+}
+
+test('24 skills and nine objects render distinct embedded JPEGs and preserve the six original images', async () => {
+  const hashes = new Set()
+  for (const voice of buildRegistry().values()) {
     const message = { ...testMessage, voiceId: voice.id, visual: { ...voice.visual, name: voice.name, displayName: voice.displayName } }
     const article = card({ message })
     assert.equal(article.props['aria-label'], voice.name + ' · ' + voice.displayName)
     assert.equal(article.props.style.borderInlineStart, '3px solid ' + voice.visual.color)
-    const portrait = article.props.children[0]
-    if (!illustrated.has(voice.id)) {
-      assert.equal(portrait.type, 'span')
-      assert.equal(portrait.props.children, voice.displayName.slice(0, 2))
-      monograms.add(portrait.props.children)
-      continue
-    }
-    assert.equal(portrait.type, 'img')
-    const jpeg = await readFile(new URL('../assets/portraits/' + voice.id + '.jpg', import.meta.url))
-    assert.equal(portrait.props.src, 'data:image/jpeg;base64,' + jpeg.toString('base64'))
-    imageSources.add(portrait.props.src)
+    const hash = await assertImage(article, voice.id)
+    if (legacyPortraits[voice.id]) assert.equal(hash, legacyPortraits[voice.id], voice.id)
+    hashes.add(hash)
   }
-  assert.equal(imageSources.size, 6)
-  assert.equal(monograms.size, 18)
+  for (const [object, name] of Object.entries(objectNames)) {
+    const guest = { name, anchor: '就在这儿' }
+    const article = card({ message: { ...testMessage, guest } })
+    hashes.add(await assertImage(article, 'object-' + object))
+  }
+  assert.equal(hashes.size, 33)
 })
 
+test('guest portraits prefer the named object, then the anchor, then their saved parent portrait', async () => {
+  const parent = { ...testMessage, voiceId: 'intuition',
+    visual: { name: 'Inland Empire', displayName: '内陆帝国', color: '#123456', portrait: 'endurance' } }
+  for (const [name, anchor, expected] of [
+    ['旧工牌', '冰箱上的工牌', 'object-badge'],
+    ['夜班推销员', '冰箱又开口了', 'object-fridge'],
+    ['无名客', '石头在说话', 'endurance'],
+  ]) {
+    const message = { ...parent, guest: { name, anchor } }
+    const article = card({ message })
+    await assertImage(article, expected)
+    assert.equal(article.props['data-inner-voice'], 'intuition')
+    assert.equal(article.props['aria-label'], name + ' · 内陆帝国')
+    assert.equal(card({ message: { ...message, appearance: { showPortrait: false } } }).props.children[0], null)
+  }
+  const old = { ...testMessage, voiceId: 'endurance' }
+  await assertImage(card({ message: old }), 'endurance')
+  await assertImage(card({ message: { ...old, visual: { name: 'Old name', displayName: '旧名', color: '#123456', portrait: 'missing-image' } } }), 'endurance')
+})
+
+test('custom roles can explicitly select an object, infer a picture, or use their category default', () => {
+  const original = buildRegistry().get('logic')
+  const persona = { ...original, id: 'wanderer', name: 'Wayfarer', displayName: '夜班人',
+    description: '照看那盏台灯', activationHints: ['深夜'], strengths: ['耐心'], category: 'Motorics' }
+  const resolved = (fields, portrait) => buildRegistry([{ ...persona, ...fields, visual: { color: '#123456', portrait } }])
+    .get('wanderer').visual.portrait
+  assert.equal(resolved({}, 'object-key'), 'object-key')
+  assert.equal(resolved({}, 'unknown-id'), 'object-light')
+  assert.equal(resolved({ displayName: '钟表匠' }), 'object-clock')
+  assert.equal(resolved({ description: '等候天亮' }), 'perception')
+  assert.equal(resolved({ description: '等候天亮', category: 'Other' }), 'intuition')
+})
 
 test('each of the four source categories contains its exact six Chinese skill names', () => {
   const registry = buildRegistry()

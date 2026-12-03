@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { hostReply, startProvider, viewpoints } from './provider.mjs'
+import { hostReply, portraitGuests, startProvider, viewpoints } from './provider.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
 const cli = process.env.DSH_BIN || 'dsh'
@@ -259,6 +259,40 @@ try {
   assert.equal(await cards().count(), 1)
   assert.deepEqual(errors, [])
   console.log('PASS · live reset, new active check and restored history after reset')
+
+  await page.getByRole('button', { name: 'New session', exact: true }).first().click()
+  await until(async () => await hostReplies().count() === 0 && await cards().count() === 0,
+    'the new session must replace the previous transcript before submitting')
+  await say('Hello')
+  await submit('/voices check endurance 山路还剩一半，怎样给回程留点力气？')
+  const endurance = await voice('endurance', viewpoints.endurance, /Active check/)
+  assert.match(await endurance.getAttribute('aria-label'), /Endurance.*钢筋铁骨/)
+  await endurance.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: join(dirname(screenshot), 'voice-icon-endurance.png') })
+
+  const guestImages = new Map()
+  for (const item of portraitGuests) {
+    await say(item.query)
+    const guest = await voice(item.voiceId, item.content, /Passive check/)
+    assert.ok((await guest.getAttribute('aria-label')).startsWith(item.guest.name + ' · '))
+    const src = await guest.locator('img').getAttribute('src')
+    guestImages.set(item.object, src)
+    await guest.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: join(dirname(screenshot), 'voice-icon-' + item.object + '.png') })
+  }
+  assert.equal(new Set(guestImages.values()).size, portraitGuests.length)
+  for (const item of portraitGuests) {
+    await submit('/voices check ' + item.voiceId + ' 再从你的角度看看。')
+    const parent = await voice(item.voiceId, viewpoints[item.voiceId], /Active check/)
+    assert.notEqual(await parent.locator('img').getAttribute('src'), guestImages.get(item.object), 'the object has its own portrait')
+  }
+  await page.reload()
+  for (const item of portraitGuests) {
+    const guest = await voice(item.voiceId, item.content, /Passive check/)
+    assert.equal(await guest.locator('img').getAttribute('src'), guestImages.get(item.object), 'the object portrait survives replay')
+  }
+  assert.deepEqual(errors, [])
+  console.log('PASS · Endurance, badge and fridge portraits, distinct parent portraits and history replay')
 } catch (error) {
   if (page) console.error('Last visible Web state:', (await page.locator('body').innerText({ timeout: 2500 }).catch(() => '')).slice(-2000))
   console.error('Provider observations:', provider.calls)

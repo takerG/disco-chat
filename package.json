@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-inner-voices",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Contextual cognitive voices in DeepSeek Harness conversations",
   "type": "module",
   "engines": {

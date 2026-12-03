@@ -3,7 +3,16 @@ import { createServer } from 'node:http'
 export const viewpoints = {
   logic: '先做一次负载对照实验，确认瓶颈出现在状态同步。',
   vigilance: '先在隔离副本上验一次恢复流程，再讨论删除时间。',
+  endurance: '留一点力气给回程。走到下一个路口，再听听呼吸。',
+  intuition: '照片朝下的时候，你反而更容易想起那张脸。',
+  electrochemistry: '那点甜味，光是想一想便已经到了舌尖上。',
 }
+export const portraitGuests = [
+  { object: 'badge', voiceId: 'intuition', guest: { name: '旧工牌', anchor: '工牌' },
+    query: '抽屉里的工牌又在问我今天怎么迟到了。', content: '我还挂着你的名字。你今天又想替谁打卡？' },
+  { object: 'fridge', voiceId: 'electrochemistry', guest: { name: '冰箱', anchor: '冰箱' },
+    query: '我刚放下晚餐的碗，冰箱就替那块蛋糕吆喝起来了。', content: '只开条门缝吧，看看你为明天留的那块蛋糕。' },
+]
 export const hostReply = 'The main assistant has completed its response.'
 
 function streamText(response, text, model) {
@@ -44,7 +53,8 @@ export async function startProvider() {
       userMessageCount: data.messages.filter(message => message.role === 'user').length,
       hasTools: Boolean(data.tools?.length),
       hasSessionLog: Object.hasOwn(data, 'dsh_session_log'),
-      containsGeneratedVoice: Object.values(viewpoints).some(text => system.includes(text) || messages.includes(text)),
+      containsGeneratedVoice: [...Object.values(viewpoints), ...portraitGuests.map(item => item.content)]
+        .some(text => system.includes(text) || messages.includes(text)),
       aborted: false,
       replied: false,
     }
@@ -61,12 +71,19 @@ export async function startProvider() {
     }
     let text = 'Architecture review'
     if (kind === 'assistant') text = hostReply
-    if (kind === 'route') text = JSON.stringify({
-      candidates: [{ voiceId: 'logic', relevance: 1, importance: 1, reason: 'Verify the change against measured constraints.' }],
-    })
-    if (kind === 'generate') text = JSON.stringify({
-      voices: Object.entries(viewpoints).map(([voiceId, content]) => ({ voiceId, content })),
-    })
+    if (kind === 'route' || kind === 'generate') {
+      const content = data.messages[0].content
+      const scene = JSON.parse(typeof content === 'string' ? content : content.find(block => block.type === 'text').text)
+      const item = portraitGuests.find(example => example.query === scene.text)
+      if (kind === 'route') {
+        text = JSON.stringify({ format: item ? 'guest' : 'solo', guest: item?.guest,
+          candidates: [{ voiceId: item?.voiceId ?? 'logic', relevance: 1, importance: 1, reason: 'Check this perspective.' }] })
+      } else {
+        text = JSON.stringify({ voices: scene.roles.map(role => ({
+          voiceId: role.id, content: role.guest && item ? item.content : viewpoints[role.id],
+        })) })
+      }
+    }
     if (malformed && kind === 'route') {
       malformed = false
       text = '{malformed route'

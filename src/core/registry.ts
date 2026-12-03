@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { personaPortrait } from './portraits.js'
 import logic from '../../personas/logic.json' with { type: 'json' }
 import intuition from '../../personas/intuition.json' with { type: 'json' }
 import ambition from '../../personas/ambition.json' with { type: 'json' }
@@ -37,8 +38,10 @@ const personaSchema = z.object({
   conflictsWith: z.array(id).max(16),
   defaultLevel: z.number().int().min(0).max(10),
   defaultThreshold: z.number().min(0).max(1),
-  visual: z.object({ color: z.string().regex(/^#[0-9a-f]{6}$/i), portrait: id }),
-})
+  visual: z.object({ color: z.string().regex(/^#[0-9a-f]{6}$/i), portrait: id.optional() }),
+}).transform(persona => ({
+  ...persona, visual: { ...persona.visual, portrait: personaPortrait(persona) },
+}))
 
 export type Persona = z.output<typeof personaSchema>
 

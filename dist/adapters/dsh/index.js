@@ -15,8 +15,8 @@ var checks = z.strictObject({
   randomNoise: z.number().min(0).max(0.05).default(0.05)
 });
 var generation = z.strictObject({
-  maxOutputTokens: z.number().int().min(64).max(2e3).default(500),
-  timeoutMs: z.number().int().min(100).max(6e4).default(8e3),
+  maxOutputTokens: z.number().int().min(64).max(2e3).default(1600),
+  timeoutMs: z.number().int().min(100).max(6e4).default(45e3),
   maxExtraCallsPerTurn: z.number().int().min(0).max(2).default(2)
 });
 var Config = z.strictObject({
@@ -46,6 +46,8 @@ function resolveConfig(input) {
 
 // src/core/model.ts
 import { z as z2 } from "zod";
+var ModelOutputLimitError = class extends Error {
+};
 var unit = z2.number().min(0).max(1);
 var guest = z2.object({
   name: z2.string().trim().min(1).max(32).regex(/^[\p{L}\p{M}\p{N} ·’'-]+$/u),
@@ -1188,8 +1190,14 @@ var VoicesEngine = class {
       }, signal);
       log("voice.generated", { count: rows.length });
       return rows;
-    } catch {
-      log("voice.skipped", { reason: signal.aborted ? "cancelled-or-timeout" : "model-or-storage-error" });
+    } catch (error) {
+      let reason = "model-or-storage-error";
+      if (signal.aborted) {
+        reason = deadline.signal.aborted && signal.reason === deadline.signal.reason ? "timeout" : "cancelled";
+      } else if (error instanceof ModelOutputLimitError) {
+        reason = "max-tokens";
+      }
+      log("voice.skipped", { reason });
       return [];
     } finally {
       clearTimeout(timer);
@@ -1301,15 +1309,16 @@ function modelFor(ctx, selection) {
       signal
     });
     const assembler = new BlockAssembler();
-    let complete = false;
+    let finish;
     for await (const chunk of chunks) {
       signal.throwIfAborted();
-      if (chunk.type === "finish") complete = chunk.reason.kind === "stop";
+      if (chunk.type === "finish") finish = chunk.reason.kind;
       assembler.push(chunk);
     }
     signal.throwIfAborted();
     const blocks = assembler.blocks();
-    if (!complete || blocks.some((block) => block.type === "tool-call")) throw new Error("model_incomplete");
+    if (finish === "max-tokens") throw new ModelOutputLimitError("model_max_tokens");
+    if (finish !== "stop" || blocks.some((block) => block.type === "tool-call")) throw new Error("model_incomplete");
     return textContent(blocks, 16384);
   };
 }

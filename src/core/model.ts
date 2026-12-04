@@ -9,6 +9,7 @@ export interface ModelRequest {
   signal: AbortSignal
 }
 export type VoiceModel = (request: ModelRequest) => Promise<string>
+export class ModelOutputLimitError extends Error {}
 
 const unit = z.number().min(0).max(1)
 const guest = z.object({

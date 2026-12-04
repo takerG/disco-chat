@@ -1,8 +1,8 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { ModelSelection } from '@deepseek-ai/dsh-agent'
-import { BlockAssembler, type ContentBlock } from '@deepseek-ai/dsh-llm'
+import { BlockAssembler, type ContentBlock, type FinishReason } from '@deepseek-ai/dsh-llm'
 import type { Session } from '@deepseek-ai/dsh-session'
-import type { VoiceModel } from '../../core/model.js'
+import { ModelOutputLimitError, type VoiceModel } from '../../core/model.js'
 
 declare module '@deepseek-ai/dsh-llm/types' {
   interface LlmRequestPurposeMap {
@@ -52,15 +52,16 @@ export function modelFor(ctx: Context, selection?: Readonly<ModelSelection>): Vo
       system, messages: [{ role: 'user', content: [{ type: 'text', text: input }] }], signal,
     })
     const assembler = new BlockAssembler()
-    let complete = false
+    let finish: FinishReason['kind'] | undefined
     for await (const chunk of chunks) {
       signal.throwIfAborted()
-      if (chunk.type === 'finish') complete = chunk.reason.kind === 'stop'
+      if (chunk.type === 'finish') finish = chunk.reason.kind
       assembler.push(chunk)
     }
     signal.throwIfAborted()
     const blocks = assembler.blocks()
-    if (!complete || blocks.some(block => block.type === 'tool-call')) throw new Error('model_incomplete')
+    if (finish === 'max-tokens') throw new ModelOutputLimitError('model_max_tokens')
+    if (finish !== 'stop' || blocks.some(block => block.type === 'tool-call')) throw new Error('model_incomplete')
     return textContent(blocks, 16_384)
   }
 }

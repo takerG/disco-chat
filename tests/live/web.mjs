@@ -30,7 +30,7 @@ if (!loopback && target.origin !== 'https://api.deepseek.com') throw new Error('
 if (!loopback && !process.env.DEEPSEEK_API_KEY) throw new Error('The official DeepSeek API requires an explicitly configured DEEPSEEK_API_KEY')
 target.pathname = target.pathname.replace(/\/+$/, '').replace(/\/v1$/, '') + '/v1/messages'
 const world = await mkdtemp(join(tmpdir(), 'inner-voices-live-'))
-const timeoutMs = Number(process.env.DSH_LIVE_TIMEOUT_MS || '8000')
+const timeoutMs = Number(process.env.DSH_LIVE_TIMEOUT_MS || '45000')
 assert.ok(Number.isInteger(timeoutMs) && timeoutMs >= 100 && timeoutMs <= 60000)
 const rows = []
 let current

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { modelFor, recentContext } from '../src/adapters/dsh/model.ts'
+import { ModelOutputLimitError } from '../src/core/model.ts'
 
 test('bounded context ends at the triggering human message and excludes hidden blocks', () => {
   const msg = (id, role, kind, text) => ({ id, role, source: { kind }, content: [{ type: 'text', text }] })
@@ -43,4 +44,15 @@ test('interrupted or truncated model output never becomes a voice', async () => 
     } }
   } } }, { provider: 'p', model: 'm' })
   await assert.rejects(model({ stage: 'generate', input: '', system: '', signal: new AbortController().signal, maxTokens: 64 }), /model_incomplete/)
+})
+
+test('provider max-tokens discards both reasoning and partial text', async () => {
+  const model = modelFor({ llm: { async prepareCall(config) {
+    return { config, async *stream() {
+      yield { type: 'block-end', index: 0, block: { type: 'reasoning', text: 'private reasoning' } }
+      yield { type: 'block-end', index: 1, block: { type: 'text', text: 'partial answer' } }
+      yield { type: 'finish', reason: { kind: 'max-tokens' } }
+    } }
+  } } }, { provider: 'p', model: 'm' })
+  await assert.rejects(model({ stage: 'route', input: '', system: '', signal: new AbortController().signal, maxTokens: 500 }), ModelOutputLimitError)
 })

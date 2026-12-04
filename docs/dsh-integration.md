@@ -77,3 +77,9 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 以前的卡片截图是在一个指定简短作答、设置了 `complete: true` 的验收 persona 中录制的。DSH 最终只保留标记为完整的系统提示段。此次主回复对照使用可组合的中文 persona，开关两组共用同一设置。DeepSeek 适配器在已有对话中可保留首次系统提示，并以历史中的新系统消息更新有效提示。切换 `/voices off` 后从下一次主请求起生效，已生成的文字照常保留。[提示快照](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/core/agent-loop/src/runtime-context.ts#L99) · [DeepSeek 消息序列化](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/llm/llm-deepseek/src/serialize.ts#L106)
 
 缺少 `systemPrompt` 服务时仍可使用卡片；显式完整 persona 的用户可在其配置中选择可组合模式。[宿主 persona 实现](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/preset/persona/src/index.ts) · [原文分析和验收](main-reply-style.zh.md)
+
+## 0.2.7 Desktop 普通消息检定
+
+在 DSH Desktop 0.2.2-rc.5 的独立 profile 中用已配置的 `@deepseek-ai/dsh-llm-pi-ai` OpenAI Completions 路由复现。普通消息描述团建后衣服沾了烟味。旧版一次路由在 6.1 秒时耗尽 500 个输出 token，只返回推理，正文为空，宿主报告 `max-tokens`。另一次在 5.3 秒选中角色，生成台词时达到 8 秒总时限。两次主回复均能独立完成。原生模型流的结束原因和内容块由 `dsh-llm-pi-ai/src/stream.ts` 映射，插件在 `src/adapters/dsh/model.ts` 读取。
+
+`generation.maxOutputTokens` 的默认值提高到每次请求 1600，`generation.timeoutMs` 的默认值提高到每次检定合计 45000 毫秒。模型仍可返回沉默，用户显式设置的上限仍生效。相同模型和普通消息在新限额下完成了选角、发言和原生卡片渲染。开启插件调试后，`voice.skipped.reason` 可区分 `max-tokens`、`timeout` 和 `cancelled`。

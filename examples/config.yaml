@@ -17,8 +17,8 @@
       cooldownTurns: 2
       randomNoise: 0.05
     generation:
-      maxOutputTokens: 500
-      timeoutMs: 8000
+      maxOutputTokens: 1600
+      timeoutMs: 45000
       maxExtraCallsPerTurn: 2
     voices:
       logic:

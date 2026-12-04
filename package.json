@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-inner-voices",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Contextual cognitive voices in DeepSeek Harness conversations",
   "type": "module",
   "engines": {
@@ -79,5 +79,10 @@
   "dependencies": {
     "zod": "4.6.6"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/takerG/disco-chat.git"
+  },
+  "homepage": "https://github.com/takerG/disco-chat#readme"
 }

@@ -10,13 +10,15 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 npm ci
 npm run build
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.7.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.8.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
 已有对应版本的 `dsh` 时，可以用 `dsh` 替换上面的 `npx --yes @deepseek-ai/dsh@0.2.2-rc.5`。拿到构建好的 tgz 后可直接执行安装和启动两步。已打开的 Web 宿主请在安装后重新启动。首次使用 DSH 时，在宿主内完成模型和工作区设置。
 
 在 Chat 输入 `/voices check logic 重构前要先验证哪个假设？`。有新的观点时，原生时间线会出现带肖像、角色名和检定类型的卡片。普通消息也会触发被动分析，例如「我们准备淘汰原来的状态存储，怎样判断现在迁移是值得的？」。模型可以返回空结果。
+
+在当前对话中，如果有角色发言，先显示这一轮的所有角色卡，再显示主回复。问候会直接进入主回复。需要模型选角但结果为沉默时，主回复会在选角结束后开始。打开旧对话可以直接阅读原有主回复。
 
 ## 卡片外的主回复
 

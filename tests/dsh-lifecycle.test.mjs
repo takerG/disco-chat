@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { Context } from '@deepseek-ai/cordis'
 import { HostConnectionService } from '@deepseek-ai/dsh-client-connection'
 import Commands from '@deepseek-ai/dsh-commands'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage, markAgentLoopRequest } from '@deepseek-ai/dsh-llm'
 import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
 import SystemPrompt, { renderPrompt } from '@deepseek-ai/dsh-system-prompt'
 import { resolveConfig } from '../src/core/config.ts'
@@ -132,4 +132,44 @@ test('Cordis disposal aborts pending checks and removes the command, event hooks
   send()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(signals.length, 1)
+})
+
+test('only the current main stream waits for a passive check; a stalled store cannot hold it forever', async t => {
+  const host = new Context()
+  t.after(() => host.fiber.dispose())
+  await host.plugin(SessionStore)
+  await host.plugin(Commands)
+  await host.plugin(ctx => { new HostConnectionService(ctx, [], {}) })
+  const stalled = Promise.withResolvers()
+  const engine = { check: () => stalled.promise, history: () => [] }
+  await host.plugin({
+    inject: ['sessions', 'commands', 'connection'],
+    apply(ctx) { connect(ctx, resolveConfig({ generation: { timeoutMs: 100 } }), engine, async () => {}) },
+  })
+  const session = host.sessions.create(SessionId('ordered'))
+  const agent = { session }
+  const signal = new AbortController().signal
+  const modelSelection = { provider: 'fixture', model: 'fixture' }
+  session.append('turn/start', { turn: 1 })
+  await host.waterfall('agent/pre-step', { agent, messages: [], turn: 1, step: 1, signal, modelSelection },
+    async () => ({ kind: 'enter', messages: [] }))
+  session.append('user/message', createUserMessage({
+    content: [{ type: 'text', text: 'Should we retry?' }], source: { kind: 'user' },
+  }), { surfaceOp: 'append' })
+  const request = { ...modelSelection, sessionId: session.id, messages: [], signal }
+  const observed = []
+  async function read(options, label) {
+    const stream = host.waterfall('llm/stream', options, async function* () { yield label })
+    for await (const chunk of stream) observed.push(chunk)
+  }
+  try {
+    const main = read(markAgentLoopRequest({ ...request }), 'main')
+    const desktop = read({ ...request, toolHistory: session.toolHistory() }, 'desktop')
+    await read({ ...request, purpose: 'session-title', toolHistory: session.toolHistory() }, 'auxiliary')
+    await read({ ...request, signal: new AbortController().signal, toolHistory: session.toolHistory() }, 'different signal')
+    await read(markAgentLoopRequest({ ...request, sessionId: SessionId('other') }), 'other')
+    assert.deepEqual(observed, ['auxiliary', 'different signal', 'other'])
+    await Promise.all([main, desktop])
+    assert.deepEqual(observed.slice(-2).sort(), ['desktop', 'main'])
+  } finally { stalled.resolve([]) }
 })

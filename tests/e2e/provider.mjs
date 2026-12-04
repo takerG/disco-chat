@@ -1,4 +1,5 @@
 import { createServer } from 'node:http'
+import { setTimeout as delay } from 'node:timers/promises'
 
 export const viewpoints = {
   logic: '先做一次负载对照实验，确认瓶颈出现在状态同步。',
@@ -14,18 +15,25 @@ export const portraitGuests = [
     query: '我刚放下晚餐的碗，冰箱就替那块蛋糕吆喝起来了。', content: '只开条门缝吧，看看你为明天留的那块蛋糕。' },
 ]
 export const hostReply = 'The main assistant has completed its response.'
+export const silentQuery = '请把“周一开会”这句话翻译成英语。'
 
-function streamText(response, text, model) {
-  const events = [
-    { type: 'message_start', message: { id: 'local-fixture', model, usage: { input_tokens: 3, output_tokens: 0 } } },
-    { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } },
-    { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } },
-    { type: 'content_block_stop', index: 0 },
-    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 10 } },
-    { type: 'message_stop' },
-  ]
+async function streamText(response, text, model) {
+  const event = value => response.write('data: ' + JSON.stringify(value) + '\n\n')
+  const delta = part => event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: part } })
   response.writeHead(200, { 'content-type': 'text/event-stream' })
-  response.end(events.map(event => 'data: ' + JSON.stringify(event) + '\n\n').join(''))
+  event({ type: 'message_start', message: { id: 'local-fixture', model, usage: { input_tokens: 3, output_tokens: 0 } } })
+  event({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })
+  if (text === hostReply) {
+    delta('The ')
+    await delay(200)
+    delta(text.slice(4))
+  } else {
+    delta(text)
+  }
+  event({ type: 'content_block_stop', index: 0 })
+  event({ type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 10 } })
+  event({ type: 'message_stop' })
+  response.end()
 }
 
 /** A test-only Messages endpoint. Records facts, not chat transcripts or request headers. */
@@ -34,6 +42,7 @@ export async function startProvider() {
   const cancelHolds = new Set()
   let abortTest = false
   let malformed = false
+  let nextSpeechDelay = 0
   const server = createServer(async (request, response) => {
     if (request.method !== 'POST' || request.url !== '/v1/messages') {
       response.writeHead(404).end()
@@ -81,8 +90,10 @@ export async function startProvider() {
       const scene = JSON.parse(typeof content === 'string' ? content : content.find(block => block.type === 'text').text)
       const item = portraitGuests.find(example => example.query === scene.text)
       if (kind === 'route') {
-        text = JSON.stringify({ format: item ? 'guest' : 'solo', guest: item?.guest,
-          candidates: [{ voiceId: item?.voiceId ?? 'logic', relevance: 1, importance: 1, reason: 'Check this perspective.' }] })
+        text = JSON.stringify(scene.text === silentQuery ? { format: 'silent', candidates: [] } : {
+          format: item ? 'guest' : 'solo', guest: item?.guest,
+          candidates: [{ voiceId: item?.voiceId ?? 'logic', relevance: 1, importance: 1, reason: 'Check this perspective.' }],
+        })
       } else {
         text = JSON.stringify({ voices: scene.roles.map(role => ({
           voiceId: role.id, content: role.guest && item ? item.content : viewpoints[role.id],
@@ -93,7 +104,12 @@ export async function startProvider() {
       malformed = false
       text = '{malformed route'
     }
-    streamText(response, text, data.model)
+    if (kind === 'generate' && nextSpeechDelay) {
+      const ms = nextSpeechDelay
+      nextSpeechDelay = 0
+      await delay(ms)
+    }
+    await streamText(response, text, data.model)
     record.replied = true
   })
   await new Promise((ok, fail) => { server.once('error', fail); server.listen(0, '127.0.0.1', ok) })
@@ -101,6 +117,7 @@ export async function startProvider() {
     origin: 'http://127.0.0.1:' + server.address().port,
     calls,
     hold() { abortTest = true },
+    delayNextSpeech(ms) { nextSpeechDelay = ms },
     returnMalformedRoute() { malformed = true },
     release() { abortTest = false; for (const release of cancelHolds) release() },
     async close() {

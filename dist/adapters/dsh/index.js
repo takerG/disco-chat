@@ -1229,6 +1229,10 @@ var VoicesEngine = class {
   }
 };
 
+// src/adapters/dsh/runtime.ts
+import { isAgentLoopRequest } from "@deepseek-ai/dsh-llm";
+import { setTimeout as delay } from "node:timers/promises";
+
 // src/core/main-reply-style.ts
 var mainReplyStyle = [
   "Inner Voices / Main Reply",
@@ -1401,6 +1405,31 @@ function connect(ctx, config, engine, close) {
       state.step = { signal, route: modelSelection };
     }
     return next();
+  });
+  ctx.on("llm/stream", (request, next) => {
+    if (!request.sessionId || request.purpose !== void 0) return next();
+    const work = sessions.get(request.sessionId);
+    if (!work?.jobs.size) return next();
+    const sameStep = request.signal !== void 0 && request.signal === work.step?.signal && request.toolHistory !== void 0;
+    if (!isAgentLoopRequest(request) && !sameStep) return next();
+    const pending = [...work.jobs.values()].filter((job) => !job.voiceId && !job.abort.signal.aborted);
+    if (!pending.length) return next();
+    return (async function* () {
+      const settled = new AbortController();
+      const signals = [settled.signal, lifetime.signal];
+      if (request.signal) signals.push(request.signal);
+      try {
+        await Promise.race([
+          Promise.all(pending.map((job) => job.result)),
+          delay(config.generation.timeoutMs, void 0, { signal: AbortSignal.any(signals) }).catch(() => {
+          })
+        ]);
+      } finally {
+        settled.abort();
+      }
+      request.signal?.throwIfAborted();
+      yield* next();
+    })();
   });
   ctx.on("session/event", (session, event2) => {
     if (lifetime.signal.aborted || session.header.origin === "subagent") return;

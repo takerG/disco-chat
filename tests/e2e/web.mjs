@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
-import { hostReply, portraitGuests, startProvider, viewpoints } from './provider.mjs'
+import { hostReply, portraitGuests, silentQuery, startProvider, viewpoints } from './provider.mjs'
 
 const project = fileURLToPath(new URL('../../', import.meta.url))
 const cli = process.env.DSH_BIN || 'dsh'
@@ -78,6 +78,30 @@ const cards = () => page.locator('[data-inner-voice]')
 const hostReplies = () => page.locator('p').filter({ hasText: hostReply })
 const auxiliaryCalls = () => provider.calls.filter(call => call.kind === 'route' || call.kind === 'generate')
 
+// Sample frames instead of comparing final DOM positions or request completion times.
+async function watchNextTurnText() {
+  return conversation().evaluateHandle(root => {
+    const oldKeys = new Set(Array.from(root.querySelectorAll('[data-chat-flow-key]'), el => el.dataset.chatFlowKey))
+    const firstFrame = {}
+    const selectors = { voice: '[data-inner-voice-content]', main: '[data-chat-flow-kind="assistant-step"] p' }
+    function sample(now) {
+      for (const [name, selector] of Object.entries(selectors)) {
+        if (firstFrame[name] !== undefined) continue
+        for (const el of root.querySelectorAll(selector)) {
+          const key = el.closest('[data-chat-flow-key]')?.dataset.chatFlowKey
+          if (key && !oldKeys.has(key) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.innerText.trim()) {
+            firstFrame[name] = now
+            break
+          }
+        }
+      }
+      if (root.isConnected && (firstFrame.voice === undefined || firstFrame.main === undefined)) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+    return firstFrame
+  })
+}
+
 async function submit(text) {
   // Workspace creation and the Lexical editor bind asynchronously on first launch.
   // A rendered editor alone does not guarantee React has admitted its draft.
@@ -102,7 +126,9 @@ async function command(text) {
 async function say(text) {
   const previous = await hostReplies().count()
   await submit(text)
-  await until(async () => await hostReplies().count() === previous + 1, 'main assistant must finish its turn')
+  await until(async () => await hostReplies().count() === previous + 1
+    && await hostReplies().last().evaluate(p => p.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
+  'the native assistant reply must become visible')
 }
 
 async function voice(voiceId, content, check) {
@@ -146,14 +172,32 @@ try {
   assert.equal(await cards().count(), 0)
   assert.equal(auxiliaryCalls().length, 0)
   assert.equal(provider.calls.findLast(call => call.kind === 'assistant')?.hasMainReplyStyle, true)
+  const historyPattern = '**/api/inner-voices/messages?*'
+  await page.route(historyPattern, async route => {
+    const response = await route.fetch()
+    await delay(250)
+    await route.fulfill({ response })
+  })
+  provider.delayNextSpeech(450)
+  const beforeOrderedTurn = provider.calls.length
+  const firstText = await watchNextTurnText()
   await say('重构整个架构之前，我们应验证哪些关键假设？')
   await voice('logic', viewpoints.logic, /Passive check/)
+  await until(() => firstText.evaluate(frames => frames.voice !== undefined && frames.main !== undefined),
+    'the current turn must paint both voice text and native assistant text')
+  const frames = await firstText.jsonValue()
+  assert.deepEqual(provider.calls.slice(beforeOrderedTurn).filter(call => call.kind !== 'title').map(call => call.kind),
+    ['route', 'generate', 'assistant'], 'native main generation follows the passive check')
+  assert.ok(frames.voice < frames.main, 'the voice text must be visible in an earlier frame than the first assistant text: ' + JSON.stringify(frames))
+  console.log('Visible text frames (ms since navigation):', frames)
+  await firstText.dispose()
+  await page.unroute(historyPattern)
   const latest = historyReads.at(-1)
   assert.ok((await latest.json()).some(row => row.content === viewpoints.logic))
   const anonymous = await fetch(latest.url(), { redirect: 'manual' })
   assert.ok([401, 403].includes(anonymous.status), 'history must require a DSH owner cookie')
   assert.deepEqual(auxiliaryCalls().map(call => call.kind), ['route', 'generate'])
-  console.log('PASS · installation, greeting, passive check, avatar, native assistant')
+  console.log('PASS · installation, greeting, delayed voice text before native assistant text, avatar')
 
   await submit('/voices check vigilance 是否应立即删除生产数据库？')
   await voice('vigilance', viewpoints.vigilance, /Active check/)
@@ -191,11 +235,28 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.getByRole('button', { name: 'Open sidebar', exact: true }).click()
   await page.emulateMedia({ colorScheme: null })
-  await page.reload()
+  const resumeHistory = Promise.withResolvers()
+  let pausedPassiveHistory = false
+  await page.route(historyPattern, async route => {
+    if (route.request().url() === latest.url()) pausedPassiveHistory = true
+    await resumeHistory.promise
+    await route.continue()
+  })
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await until(() => pausedPassiveHistory, 'replay must start reading the saved passive card')
+    await until(() => hostReplies().evaluateAll(replies => replies.length === 2
+      && replies.every(p => p.checkVisibility({ opacityProperty: true, visibilityProperty: true }))),
+    'both completed main replies must remain readable while their card history is pending')
+    assert.equal(await cards().count(), 0)
+  } finally {
+    resumeHistory.resolve()
+  }
   await voice('logic', viewpoints.logic, /Passive check/)
   await voice('vigilance', viewpoints.vigilance, /Active check/)
   assert.equal(await cards().count(), 2)
-  console.log('PASS · active command and page reload')
+  await page.unroute(historyPattern)
+  console.log('PASS · replay shows completed main replies while loading saved passive and active cards')
 
   // Save the session title; browser origins change when a new host chooses a free port.
   const tree = page.getByRole('tree', { name: 'Sessions' })
@@ -267,10 +328,14 @@ try {
   await say('Hello')
   assert.equal(auxiliaryCalls().length, 7)
   assert.equal(await cards().count(), 1, 'malformed model JSON fails open')
+  await say(silentQuery)
+  assert.equal(auxiliaryCalls().length, 8)
+  assert.equal(auxiliaryCalls().at(-1).kind, 'route')
+  assert.equal(await cards().count(), 1, 'a silent route reveals the native reply without a card')
   assert.ok(auxiliaryCalls().every(call => !call.hasTools && !call.hasSessionLog && call.userMessageCount === 1), 'auxiliary requests must be tool-free and contain no DSH session log')
   assert.ok(provider.calls.filter(call => call.kind === 'assistant').every(call => !call.containsGeneratedVoice))
   assert.ok(provider.calls.filter(call => call.kind !== 'assistant').every(call => !call.hasMainReplyStyle))
-  console.log('PASS · concurrent sessions, turn cancellation, malformed output, tool-free auxiliary requests, main context isolation')
+  console.log('PASS · concurrent sessions, cancellation, malformed and silent routes, tool-free auxiliary requests, main context isolation')
 
   await command('reset')
   await until(async () => await cards().count() === 0, 'reset must remove visible cached cards immediately')
@@ -315,6 +380,14 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log('PASS · Endurance, badge and fridge portraits, distinct parent portraits and history replay')
+
+  await page.route(historyPattern, route => route.fulfill({ status: 503, body: '' }))
+  await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/inner-voices/messages' && response.status() === 503),
+    say('还缺哪些证据，才知道该不该重构？'),
+  ])
+  await page.unroute(historyPattern)
+  console.log('PASS · the native reply remains visible when fetching the card fails')
 } catch (error) {
   if (page) console.error('Last visible Web state:', (await page.locator('body').innerText({ timeout: 2500 }).catch(() => '')).slice(-2000))
   console.error('Provider observations:', provider.calls)

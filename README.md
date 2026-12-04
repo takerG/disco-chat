@@ -10,7 +10,7 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 npm ci
 npm run build
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.6.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.7.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
@@ -53,9 +53,9 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web --patch "$PWD/examples/config.yaml"
 
 在 `config.personas` 数组中加入角色定义，为它指定唯一的小写 ID、名称、认知特长、偏见、触发线索、人格提示和主题色。无效、重名的配置角色会被单独跳过。[Logic 的完整定义](personas/logic.json)
 
-0.2.6 的 24 项固定技能使用《极乐迪斯科》技能面板原图，冰箱使用冰熊冰箱插图。自定义角色的 `visual.portrait` 可以填写技能 ID，也可以选用九幅物件画，例如用 `object-key` 指定钥匙。省略此字段或填入未收录的 ID 时，插件会按角色名称和定义在本地选图。客串角色优先使用与眼前物件匹配的画，例如旧工牌会显示工牌图。可用 ID 与回退规则见[角色与头像目录](docs/voice-catalog.zh.md#头像库)。
+24 项固定技能使用《极乐迪斯科》技能面板原图，冰箱使用冰熊冰箱插图。自定义角色的 `visual.portrait` 可以填写技能 ID，也可以选用九幅物件画，例如用 `object-key` 指定钥匙。省略此字段或填入未收录的 ID 时，插件会按角色名称和定义在本地选图。客串角色优先使用与眼前物件匹配的画，例如旧工牌会显示工牌图。可用 ID 与回退规则见[角色与头像目录](docs/voice-catalog.zh.md#头像库)。
 
-阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，内置技能的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。超时默认 8 秒，覆盖一次检定的两个模型阶段。
+阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，内置技能的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。一次检定的选角和生成合计默认最多等待 45 秒。每次辅助请求的输出上限为 1600 token，部分模型会把内部推理也计入这项上限。可以用 `generation.timeoutMs` 和 `generation.maxOutputTokens` 调整。
 
 ## 测试
 

@@ -15,8 +15,8 @@ const checks = z.strictObject({
   randomNoise: z.number().min(0).max(0.05).default(0.05),
 })
 const generation = z.strictObject({
-  maxOutputTokens: z.number().int().min(64).max(2000).default(500),
-  timeoutMs: z.number().int().min(100).max(60000).default(8000),
+  maxOutputTokens: z.number().int().min(64).max(2000).default(1600),
+  timeoutMs: z.number().int().min(100).max(60000).default(45000),
   maxExtraCallsPerTurn: z.number().int().min(0).max(2).default(2),
 })
 

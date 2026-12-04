@@ -1,16 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { VoicesEngine } from '../src/core/engine.ts'
+import { ModelOutputLimitError } from '../src/core/model.ts'
 import { resolveConfig } from '../src/core/config.ts'
 import { emptyState } from '../src/core/state.ts'
 
-function fixture(options = {}) {
+function fixture(options = {}, debug) {
   const byId = new Map()
   const store = {
     read: id => byId.get(id) ?? emptyState(),
     async change(id, fn) { byId.set(id, fn(this.read(id))) },
   }
-  const engine = new VoicesEngine(resolveConfig(options), store, () => 0.5)
+  const engine = new VoicesEngine(resolveConfig(options), store, () => 0.5, debug)
   return { engine, store }
 }
 function input(fields = {}) {
@@ -27,6 +28,25 @@ function provider(candidates, calls = []) {
   }
 }
 const candidate = (voiceId, relevance, reason) => ({ voiceId, relevance, importance: 1, reason })
+
+test('ordinary chat can finish two five-second reasoning calls within the default budget', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const respond = provider(['perception'])
+  const model = async request => {
+    t.mock.timers.tick(5000)
+    request.signal.throwIfAborted()
+    // The desktop model counts reasoning and the final JSON against the same output cap.
+    if (request.maxTokens < 750) throw new Error('model exhausted its output budget')
+    return respond(request)
+  }
+  const scene = input({ text: '团建了一天，回家发现衣服上都是烟味。' })
+  const normal = await fixture().engine.check(scene, model)
+  assert.deepEqual(normal.map(row => row.voiceId), ['perception'])
+  for (const generation of [{ timeoutMs: 8000 }, { maxOutputTokens: 500 }]) {
+    const constrained = await fixture({ generation }).engine.check(scene, model)
+    assert.deepEqual(constrained, [])
+  }
+})
 
 test('greetings and disabled triggers spend no calls', async () => {
   const calls = []
@@ -101,7 +121,10 @@ test('each failing stage is silent and creates no partial message', async () => 
   }
 })
 test('timeout detaches an uncooperative model; external abort cannot publish stale output', async () => {
-  const { engine } = fixture({ generation: { timeoutMs: 100 } })
+  const skipped = []
+  const { engine } = fixture({ generation: { timeoutMs: 100 }, debug: { enabled: true } }, (event, fields) => {
+    if (event === 'voice.skipped') skipped.push(fields)
+  })
   const late = Promise.withResolvers()
   assert.deepEqual(await engine.check(input(), () => late.promise), [])
   late.resolve('{"candidates":[]}')
@@ -113,6 +136,12 @@ test('timeout detaches an uncooperative model; external abort cannot publish sta
   controller.abort()
   assert.deepEqual(await pending, [])
   assert.deepEqual(engine.history('a', 15), [])
+  assert.deepEqual(await engine.check(input({ seq: 16, turnId: 'next' }), () => { throw new ModelOutputLimitError('private payload') }), [])
+  assert.deepEqual(skipped, [
+    { sessionId: 'a', turnId: '1', eventId: 10, reason: 'timeout' },
+    { sessionId: 'a', turnId: 'active', eventId: 15, reason: 'cancelled' },
+    { sessionId: 'a', turnId: 'next', eventId: 16, reason: 'max-tokens' },
+  ])
 })
 
 test('session commands isolate overrides; reset clears history and restores profile defaults', async () => {

@@ -1,6 +1,6 @@
 import type { VoiceMessage } from '../message.js'
 import type { VoicesConfig } from './config.js'
-import { callModel, generationPrompt, parseRoute, parseSpeech, roleSummary, routePrompt, type VoiceModel } from './model.js'
+import { callModel, generationPrompt, ModelOutputLimitError, parseRoute, parseSpeech, roleSummary, routePrompt, type VoiceModel } from './model.js'
 import { buildRegistry, resolveVoiceId, type Persona } from './registry.js'
 import { effectiveSettings, normalizeIdea, quickSkip, selectVoices, type Selection } from './selection.js'
 import { emptyState, type SessionState, type VoiceStore } from './state.js'
@@ -137,8 +137,14 @@ export class VoicesEngine {
       }, signal)
       log('voice.generated', { count: rows.length })
       return rows
-    } catch {
-      log('voice.skipped', { reason: signal.aborted ? 'cancelled-or-timeout' : 'model-or-storage-error' })
+    } catch (error) {
+      let reason = 'model-or-storage-error'
+      if (signal.aborted) {
+        reason = deadline.signal.aborted && signal.reason === deadline.signal.reason ? 'timeout' : 'cancelled'
+      } else if (error instanceof ModelOutputLimitError) {
+        reason = 'max-tokens'
+      }
+      log('voice.skipped', { reason })
       return []
     } finally { clearTimeout(timer) }
   }

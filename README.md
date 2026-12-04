@@ -10,13 +10,19 @@ Inner Voices 在 DeepSeek Harness 的原生 Chat 时间线中插入认知角色�
 npm ci
 npm run build
 npm pack
-npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.4.tgz"
+npx --yes @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add "$PWD/dsh-plugin-inner-voices-0.2.5.tgz"
 npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web
 ```
 
 已有对应版本的 `dsh` 时，可以用 `dsh` 替换上面的 `npx --yes @deepseek-ai/dsh@0.2.2-rc.5`。拿到构建好的 tgz 后可直接执行安装和启动两步。已打开的 Web 宿主请在安装后重新启动。首次使用 DSH 时，在宿主内完成模型和工作区设置。
 
 在 Chat 输入 `/voices check logic 重构前要先验证哪个假设？`。有新的观点时，原生时间线会出现带肖像、角色名和检定类型的卡片。普通消息也会触发被动分析，例如「我们准备淘汰原来的状态存储，怎样判断现在迁移是值得的？」。模型可以返回空结果。
+
+## 卡片外的主回复
+
+默认情况下，技能卡挑出一句话里容易漏掉的线索；主助手则从眼前的事接话，给出判断、行动或用户要求的成品。比如三个人把清单截了图，卡片可以追问谁点错了按钮；主助手可以让你找其中一人，看那张图后来用在了哪里。原文对读和其他样例见[主回复的写法](docs/main-reply-style.zh.md)。
+
+在插件配置中设置 `mainReplyStyle: false`，即可单独关掉主回复风格并保留卡片。`/voices off` 会在当前会话同时关闭两者。如果宿主 persona 显式以 `complete: true` 接管整段系统提示，主回复遵循该 persona。需要叠加时可保留原 persona 的内容，改用可组合模式。
 
 ## 会话内控制
 
@@ -47,7 +53,7 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 web --patch "$PWD/examples/config.yaml"
 
 在 `config.personas` 数组中加入角色定义，为它指定唯一的小写 ID、名称、认知特长、偏见、触发线索、人格提示和主题色。无效、重名的配置角色会被单独跳过。[Logic 的完整定义](personas/logic.json)
 
-0.2.4 发行包为 24 项固定技能配备项目原创肖像。自定义角色的 `visual.portrait` 可以填写技能 ID，也可以选用九幅物件画，例如用 `object-key` 指定钥匙。省略此字段或填入未收录的 ID 时，插件会按角色名称和定义在本地选图。客串角色优先使用与眼前物件匹配的画，例如旧工牌会显示工牌图。可用 ID 与回退规则见[角色与头像目录](docs/voice-catalog.zh.md#头像库)。
+公开发行包为 24 项固定技能配备项目原创肖像。自定义角色的 `visual.portrait` 可以填写技能 ID，也可以选用九幅物件画，例如用 `object-key` 指定钥匙。省略此字段或填入未收录的 ID 时，插件会按角色名称和定义在本地选图。客串角色优先使用与眼前物件匹配的画，例如旧工牌会显示工牌图。可用 ID 与回退规则见[角色与头像目录](docs/voice-catalog.zh.md#头像库)。
 
 阈值优先级依次为角色配置的 `voices.<id>.threshold`、显式的 `checks.activationThreshold`、角色定义的 `defaultThreshold`。默认相关性下限为 0.60，内置技能的默认激活阈值均为 0.70，冷却期为两个后续 Turn。每个事件至多两个角色，同一 Turn 至多三条观点、两次附加模型请求。主动检定跳过路由评分，仍遵守开关及预算。空闲时单独提交的主动命令有自己的预算。超时默认 8 秒，覆盖一次检定的两个模型阶段。
 
@@ -88,4 +94,4 @@ DSH_BIN="$PWD/node_modules/.e2e-host/node_modules/.bin/dsh" npm run test:e2e
 
 评审游戏角色的中文声线时，使用[游戏原文评测集](docs/disco-source-eval.zh.md)。59 条输入与参考答句逐条对应 PDF 页码，输入文件可单独交给模型。
 
-角色分类与内心对话的灵感来自 ZA/UM 的《极乐迪斯科》。Inner Voices 是独立社区插件，0.2.4 发行包的 33 幅头像均由本项目制作。已有的 0.2.3 本地安装包可继续显示此前的 PDF 头像；自行构建时也可在本地替换 `assets/portraits/` 下的同名 JPEG，再运行 `npm pack`。[游戏官网](https://discoelysium.com/) · [头像制作记录](assets/portraits/art-direction.md) · [项目许可](LICENSE)
+角色分类与内心对话的灵感来自 ZA/UM 的《极乐迪斯科》。Inner Voices 是独立社区插件，公开发行包的 33 幅头像均由本项目制作。已有的 0.2.3 本地安装包可继续显示此前的 PDF 头像；自行构建时也可在本地替换 `assets/portraits/` 下的同名 JPEG，再运行 `npm pack`。[游戏官网](https://discoelysium.com/) · [头像制作记录](assets/portraits/art-direction.md) · [项目许可](LICENSE)

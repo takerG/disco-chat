@@ -4,6 +4,7 @@ import type {} from '@deepseek-ai/dsh-commands'
 import type { Session } from '@deepseek-ai/dsh-session'
 import type { VoicesEngine } from '../../core/engine.js'
 import type { VoicesConfig } from '../../core/config.js'
+import { mainReplyStyle } from '../../core/main-reply-style.js'
 import type { VoiceMessage } from '../../message.js'
 import { registerHistory } from './history.js'
 import { modelFor, recentContext, textContent } from './model.js'
@@ -36,6 +37,24 @@ export function connect(ctx: Context, config: VoicesConfig, engine: VoicesEngine
   const sessions = new Map<string, SessionWork>()
   const lifetime = new AbortController()
   const tasks = new Set<Promise<unknown>>()
+  if (config.mainReplyStyle) {
+    ctx.inject(['systemPrompt'], child => {
+      child.systemPrompt.section({
+        name: 'inner-voices:main-reply-style',
+        order: child.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX') + 1,
+        interpolate: false,
+        text({ agent, modelSelection }) {
+          if (!agent || !modelSelection || agent.session.header.origin === 'subagent') return ''
+          try {
+            return engine.isEnabled(agent.session.id) ? mainReplyStyle : ''
+          } catch {
+            // A sidecar storage failure must not prevent the host from answering.
+            return ''
+          }
+        },
+      })
+    })
+  }
   const stateFor = (session: Session): SessionWork => {
     let state = sessions.get(session.id)
     if (!state) {

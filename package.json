@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-inner-voices",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Contextual cognitive voices in DeepSeek Harness conversations",
   "type": "module",
   "engines": {
@@ -25,6 +25,7 @@
     "personas",
     "assets/portraits",
     "docs/voice-catalog.zh.md",
+    "docs/main-reply-style.zh.md",
     "docs/voice-copy-acceptance.zh.md"
   ],
   "dsh": {
@@ -68,6 +69,7 @@
     "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
     "@deepseek-ai/dsh-session": "0.2.2-rc.5",
     "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.5",
+    "@deepseek-ai/dsh-system-prompt": "0.2.2-rc.5",
     "@types/node": "^24.0.0",
     "@types/react": "^18.3.0",
     "esbuild": "0.28.2",

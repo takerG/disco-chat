@@ -2,6 +2,7 @@
 - id: inner-voices
   config:
     enabled: true
+    mainReplyStyle: true
     locale: auto
     triggers:
       userMessage: true

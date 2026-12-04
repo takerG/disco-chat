@@ -47,8 +47,13 @@ export async function startProvider() {
     const kind = system.includes('Inner Voices / Route') ? 'route'
       : system.includes('Inner Voices / Generate') ? 'generate'
         : data.tools?.length ? 'assistant' : 'title'
+    // DeepSeek can keep the initial system prefix and send complete updates inside history.
+    const update = data.messages.findLast(message => message.role === 'system'
+      && message.content.some(block => block.type === 'text' && block.text))
+    const effectiveSystem = update ? JSON.stringify(update.content) : system
     const record = {
       kind,
+      hasMainReplyStyle: effectiveSystem.includes('Inner Voices / Main Reply'),
       backgroundSession: messages.includes('concurrent-session-marker'),
       userMessageCount: data.messages.filter(message => message.role === 'user').length,
       hasTools: Boolean(data.tools?.length),

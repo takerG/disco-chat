@@ -18,14 +18,6 @@ const require = createRequire(import.meta.url)
 const client = await readFile(new URL('../dist/client.js', import.meta.url), 'utf8')
 runInNewContext(client, { window: { __ModuleLoader__: { load(module) { card = module.factory(require).VoiceCard } } } })
 
-const legacyPortraits = {
-  ambition: '84976c60b888e1e6f3353c8306bf6d461dcb8cec46e7587962c3535ae64aba91',
-  empathy: '64fafc9ff5c69d4605f44572c684b02cdcdd28f348c3741b8c2bb59ea0d75726',
-  intuition: 'a08afa8f80cc91970938bb92888f2af081378635abac59d7670886acedc9499e',
-  logic: 'b40c3aa9256638a5fea10f8c725c0e23db032c6a3195f168470f348e3dee0787',
-  vigilance: '3021a73242d541634538cd798c22ad898e213353457a478610aad934a3219044',
-  volition: '9a3d694214db9ce65de16d8aa7983bd5da87cb957429cc50586befb4849eff59',
-}
 const objectNames = {
   badge: '工牌', key: '钥匙', letter: '信封', fridge: '冰箱', clock: '闹钟',
   phone: '手机', clothing: '围巾', transit: '车票', light: '台灯',
@@ -39,23 +31,30 @@ async function assertImage(article, key) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-test('24 skills and nine objects render distinct embedded JPEGs and preserve the six original images', async () => {
+test('24 skills and nine objects render distinct embedded JPEGs with the verified PDF portraits', async () => {
   const hashes = new Set()
+  const pdfPortraits = []
   for (const voice of buildRegistry().values()) {
     const message = { ...testMessage, voiceId: voice.id, visual: { ...voice.visual, name: voice.name, displayName: voice.displayName } }
     const article = card({ message })
     assert.equal(article.props['aria-label'], voice.name + ' · ' + voice.displayName)
     assert.equal(article.props.style.borderInlineStart, '3px solid ' + voice.visual.color)
     const hash = await assertImage(article, voice.id)
-    if (legacyPortraits[voice.id]) assert.equal(hash, legacyPortraits[voice.id], voice.id)
+    pdfPortraits.push(voice.id + ' ' + hash)
     hashes.add(hash)
   }
   for (const [object, name] of Object.entries(objectNames)) {
     const guest = { name, anchor: '就在这儿' }
     const article = card({ message: { ...testMessage, guest } })
-    hashes.add(await assertImage(article, 'object-' + object))
+    const key = 'object-' + object
+    const hash = await assertImage(article, key)
+    if (key === 'object-fridge') pdfPortraits.push(key + ' ' + hash)
+    hashes.add(hash)
   }
   assert.equal(hashes.size, 33)
+  // Snapshot of the skill-ID/crop pairs from PDF page 2 and the fridge on page 628.
+  const snapshot = createHash('sha256').update(pdfPortraits.sort().join('\n')).digest('hex')
+  assert.equal(snapshot, '49980c426de21c9c282b5ba989cfb5162e060546b05185666dd2d3696c8eddd7')
 })
 
 test('guest portraits prefer the named object, then the anchor, then their saved parent portrait', async () => {

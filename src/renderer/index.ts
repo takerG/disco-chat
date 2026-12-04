@@ -17,6 +17,7 @@ const kind = 'inner-voices'
 
 interface VoiceAnchor {
   seq: number
+  passive: boolean
 }
 
 declare module '@deepseek-ai/dsh-client-ui-chat/client' {
@@ -35,7 +36,7 @@ export const voiceDefinition: ConversationNodeDefinition<VoiceAnchor> = {
       && /^check(?:\s|$)/i.test((event.data.args ?? '').trimStart())
     return human || active ? { id: String(event.seq), role: 'start' } : null
   },
-  start: (_context, match) => ({ seq: match.event.seq }),
+  start: (_context, match) => ({ seq: match.event.seq, passive: match.event.type === 'user/message' }),
   update: context => context.state,
   buildViewNode(context) {
     if (!context.start || !context.state) return null
@@ -51,29 +52,49 @@ export const voiceDefinition: ConversationNodeDefinition<VoiceAnchor> = {
 interface VoiceAnchorProps {
   sessionId: string
   seq: number
+  openTurn?: number
 }
 
-function VoiceAnchorView({ sessionId, seq }: VoiceAnchorProps) {
-  const [messages, setMessages] = useState<VoiceMessage[]>([])
+function VoiceAnchorView({ sessionId, seq, openTurn }: VoiceAnchorProps) {
+  // Keep the live handoff across turn/end. Already closed history should be readable immediately.
+  const [turn] = useState(openTurn)
+  const [messages, setMessages] = useState<VoiceMessage[] | null>(null)
+  const [painted, setPainted] = useState(false)
   useEffect(() => {
     const request = new AbortController()
+    // The largest supported check is 60s. A stalled history read must release the native reply.
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(65_000)])
     const url = new URL('api/inner-voices/messages', document.baseURI)
     url.search = new URLSearchParams({ sessionId, seq: String(seq) }).toString()
     async function load() {
       try {
-        const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal: request.signal })
-        if (!response.ok) return
-        const rows: unknown = await response.json()
-        if (request.signal.aborted || !Array.isArray(rows)) return
-        setMessages(rows.filter(isVoiceMessage).filter(row => row.sessionId === sessionId))
+        const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal })
+        const rows: unknown = response.ok ? await response.json() : []
+        if (!request.signal.aborted) setMessages(Array.isArray(rows)
+          ? rows.filter(isVoiceMessage).filter(row => row.sessionId === sessionId) : [])
       } catch {
-        // The host's user and assistant rows stay available when this read fails or is cancelled.
+        if (!request.signal.aborted) setMessages([])
       }
     }
     void load()
     return () => request.abort()
   }, [sessionId, seq])
-  return h(Fragment, null, messages.map(message => h(VoiceCard, { key: message.id, message })))
+  useEffect(() => {
+    if (turn === undefined || !messages?.length) return
+    // Give the committed live cards a paint of their own before revealing any buffered reply.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPainted(true)) })
+    return () => cancelAnimationFrame(frame)
+  }, [messages, turn])
+  let holdReply
+  if (turn !== undefined && (messages === null || (messages.length > 0 && !painted))) {
+    // DSH 0.2.2-rc.5 ChatNodeSeat and ChatGroupSeat expose these row attributes.
+    // Only later siblings of this anchor in the same turn and flow are affected.
+    const inTurn = `[data-chat-turn="${turn}"]`
+    const later = `${inTurn}[data-chat-flow-kind="inner-voices"]:has([data-voices-wait="${seq}"]) ~ ${inTurn}`
+    const reply = ':is([data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]),[data-chat-flow-kind="turn-tail"])'
+    holdReply = h('style', { 'data-voices-wait': seq }, `${later}${reply}, ${later}[data-chat-group-key] ${reply} { display: none; }`)
+  }
+  return h(Fragment, null, holdReply, messages?.map(message => h(VoiceCard, { key: message.id, message })))
 }
 
 type ResetHooks = { voiceReset: ReturnType<typeof resetWatermark> }
@@ -81,7 +102,10 @@ type NodeProps = PropsRuntime<'conversation.chat.node', 'inner-voices'> & PropsH
 
 function VoiceNode({ node, voiceSessionId, useVoiceReset }: NodeProps) {
   if (useVoiceReset(through => node.data.seq <= through)) return null
-  return h(VoiceAnchorView, { key: voiceSessionId + ':' + node.data.seq, sessionId: voiceSessionId, seq: node.data.seq })
+  const openTurn = node.data.passive && (node.location.kind === 'turn' || node.location.kind === 'step')
+    && node.location.turn.status === 'open'
+    ? node.location.turn.turn : undefined
+  return h(VoiceAnchorView, { key: voiceSessionId + ':' + node.data.seq, sessionId: voiceSessionId, seq: node.data.seq, openTurn })
 }
 
 export const inject = ['uiConversation', 'slots', 'sessions']

@@ -1,7 +1,9 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { ModelSelection } from '@deepseek-ai/dsh-agent'
 import type {} from '@deepseek-ai/dsh-commands'
+import { isAgentLoopRequest } from '@deepseek-ai/dsh-llm'
 import type { Session } from '@deepseek-ai/dsh-session'
+import { setTimeout as delay } from 'node:timers/promises'
 import type { VoicesEngine } from '../../core/engine.js'
 import type { VoicesConfig } from '../../core/config.js'
 import { mainReplyStyle } from '../../core/main-reply-style.js'
@@ -102,6 +104,34 @@ export function connect(ctx: Context, config: VoicesConfig, engine: VoicesEngine
       state.step = { signal, route: modelSelection }
     }
     return next()
+  })
+
+  ctx.on('llm/stream', (request, next) => {
+    if (!request.sessionId || request.purpose !== undefined) return next()
+    const work = sessions.get(request.sessionId)
+    if (!work?.jobs.size) return next()
+    // Electron's bundled loop and an installed plugin can load separate copies of the LLM
+    // module (and its request-identity WeakSet). The loop also stamps the exact turn signal
+    // from pre-step and the session's tool history on the ordinary conversation request.
+    const sameStep = request.signal !== undefined && request.signal === work.step?.signal && request.toolHistory !== undefined
+    if (!isAgentLoopRequest(request) && !sameStep) return next()
+    const pending = [...work.jobs.values()].filter(job => !job.voiceId && !job.abort.signal.aborted)
+    if (!pending.length) return next()
+    return (async function* () {
+      // The host has appended the human message and assigned its seq before starting this stream.
+      // Bound the wait even if a storage write stalls beyond the inference timeout.
+      const settled = new AbortController()
+      const signals = [settled.signal, lifetime.signal]
+      if (request.signal) signals.push(request.signal)
+      try {
+        await Promise.race([
+          Promise.all(pending.map(job => job.result)),
+          delay(config.generation.timeoutMs, undefined, { signal: AbortSignal.any(signals) }).catch(() => {}),
+        ])
+      } finally { settled.abort() }
+      request.signal?.throwIfAborted()
+      yield* next()
+    })()
   })
 
   ctx.on('session/event', (session, event) => {

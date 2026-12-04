@@ -396,7 +396,7 @@ var voiceDefinition = {
     const active = event.type === "command/run" && event.data.name === "voices" && /^check(?:\s|$)/i.test((event.data.args ?? "").trimStart());
     return human || active ? { id: String(event.seq), role: "start" } : null;
   },
-  start: (_context, match) => ({ seq: match.event.seq }),
+  start: (_context, match) => ({ seq: match.event.seq, passive: match.event.type === "user/message" }),
   update: (context) => context.state,
   buildViewNode(context) {
     if (!context.start || !context.state) return null;
@@ -414,30 +414,47 @@ var voiceDefinition = {
     };
   }
 };
-function VoiceAnchorView({ sessionId, seq }) {
-  const [messages, setMessages] = (0, import_react2.useState)([]);
+function VoiceAnchorView({ sessionId, seq, openTurn }) {
+  const [turn] = (0, import_react2.useState)(openTurn);
+  const [messages, setMessages] = (0, import_react2.useState)(null);
+  const [painted, setPainted] = (0, import_react2.useState)(false);
   (0, import_react2.useEffect)(() => {
     const request = new AbortController();
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(65e3)]);
     const url = new URL("api/inner-voices/messages", document.baseURI);
     url.search = new URLSearchParams({ sessionId, seq: String(seq) }).toString();
     async function load() {
       try {
-        const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal: request.signal });
-        if (!response.ok) return;
-        const rows = await response.json();
-        if (request.signal.aborted || !Array.isArray(rows)) return;
-        setMessages(rows.filter(isVoiceMessage).filter((row) => row.sessionId === sessionId));
+        const response = await fetch(url, { credentials: "same-origin", cache: "no-store", signal });
+        const rows = response.ok ? await response.json() : [];
+        if (!request.signal.aborted) setMessages(Array.isArray(rows) ? rows.filter(isVoiceMessage).filter((row) => row.sessionId === sessionId) : []);
       } catch {
+        if (!request.signal.aborted) setMessages([]);
       }
     }
     void load();
     return () => request.abort();
   }, [sessionId, seq]);
-  return (0, import_react2.createElement)(import_react2.Fragment, null, messages.map((message) => (0, import_react2.createElement)(VoiceCard, { key: message.id, message })));
+  (0, import_react2.useEffect)(() => {
+    if (turn === void 0 || !messages?.length) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setPainted(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [messages, turn]);
+  let holdReply;
+  if (turn !== void 0 && (messages === null || messages.length > 0 && !painted)) {
+    const inTurn = `[data-chat-turn="${turn}"]`;
+    const later = `${inTurn}[data-chat-flow-kind="inner-voices"]:has([data-voices-wait="${seq}"]) ~ ${inTurn}`;
+    const reply = ':is([data-chat-flow-kind="assistant-step"]:not([data-chat-group-part="reasoning"]),[data-chat-flow-kind="turn-tail"])';
+    holdReply = (0, import_react2.createElement)("style", { "data-voices-wait": seq }, `${later}${reply}, ${later}[data-chat-group-key] ${reply} { display: none; }`);
+  }
+  return (0, import_react2.createElement)(import_react2.Fragment, null, holdReply, messages?.map((message) => (0, import_react2.createElement)(VoiceCard, { key: message.id, message })));
 }
 function VoiceNode({ node, voiceSessionId, useVoiceReset }) {
   if (useVoiceReset((through) => node.data.seq <= through)) return null;
-  return (0, import_react2.createElement)(VoiceAnchorView, { key: voiceSessionId + ":" + node.data.seq, sessionId: voiceSessionId, seq: node.data.seq });
+  const openTurn = node.data.passive && (node.location.kind === "turn" || node.location.kind === "step") && node.location.turn.status === "open" ? node.location.turn.turn : void 0;
+  return (0, import_react2.createElement)(VoiceAnchorView, { key: voiceSessionId + ":" + node.data.seq, sessionId: voiceSessionId, seq: node.data.seq, openTurn });
 }
 var inject = ["uiConversation", "slots", "sessions"];
 function apply(ctx) {

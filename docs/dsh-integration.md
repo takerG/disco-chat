@@ -83,3 +83,13 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 在 DSH Desktop 0.2.2-rc.5 的独立 profile 中用已配置的 `@deepseek-ai/dsh-llm-pi-ai` OpenAI Completions 路由复现。普通消息描述团建后衣服沾了烟味。旧版一次路由在 6.1 秒时耗尽 500 个输出 token，只返回推理，正文为空，宿主报告 `max-tokens`。另一次在 5.3 秒选中角色，生成台词时达到 8 秒总时限。两次主回复均能独立完成。原生模型流的结束原因和内容块由 `dsh-llm-pi-ai/src/stream.ts` 映射，插件在 `src/adapters/dsh/model.ts` 读取。
 
 `generation.maxOutputTokens` 的默认值提高到每次请求 1600，`generation.timeoutMs` 的默认值提高到每次检定合计 45000 毫秒。模型仍可返回沉默，用户显式设置的上限仍生效。相同模型和普通消息在新限额下完成了选角、发言和原生卡片渲染。开启插件调试后，`voice.skipped.reason` 可区分 `max-tokens`、`timeout` 和 `cancelled`。
+
+## 0.2.8 先显示本轮角色卡，再显示主回复
+
+`dsh-agent-loop/src/agent.ts` 在 `user/message` 获得序号后才分派当前步骤的模型流。插件通过公开的 `llm/stream` 钩子让本会话的主请求等待该轮被动检定，主回复仍使用宿主的原生流式渲染。两张卡片属于同一批结果。问候、本会话关闭角色、选角沉默、检定失败或达到时限时均可继续主回复。每次等待最多使用配置的 `generation.timeoutMs`。辅助请求、标题、其他会话及没有新检定的步骤照常运行。
+
+`dsh-llm/src/call-config.ts` 用模块内的 WeakSet 标记原生 Agent 请求。Electron 的内置模型模块和独立安装的插件有时各持一份实例。Desktop 中也可通过主请求同时携带的本会话 `agent/pre-step` 信号、会话工具历史和缺省 `purpose` 识别。已在 Electron 上观察到真实标题使用独立信号和 `session-title` 用途，角色选角和生成也有各自的用途。
+
+落库时间早于卡片绘制。Web 和 Desktop 的角色节点在读取本轮台词时，仅暂缓显示同一聊天视图中锚点之后、相同回合的主回复。非空卡片提交后留出一帧绘制，再放开主回复。定位使用 DSH 0.2.2-rc.5 的 `ChatNodeSeat.tsx` 和 `ChatGroupSeat.tsx` 上的 `data-chat-turn`、`data-chat-flow-kind`、`data-chat-group-key`。宿主升级若改变这些标记，应重跑逐帧验收。读取失败立即放行。浏览器读取超过 65 秒也会放行，该上限覆盖可配置的 60 秒检定与传输余量。已结束回合的历史主回复在回放时直接可读。
+
+浏览器回归在快速主回复下刻意延迟生成及历史 HTTP 回包，按渲染帧比较完整角色台词与主回复首段可见文字。对照覆盖问候、模型返回沉默、无效输出、读取失败、停止生成和不同会话。Desktop 另用真实模型验证一张卡、两张卡和沉默三种结果。

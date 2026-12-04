@@ -65,6 +65,6 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 
 ## 头像与历史卡片
 
-24 幅技能肖像及九幅物件画随客户端打包。自 v0.2.3 起，24 项技能与冰箱使用 PDF 原图。已有卡片按保存的肖像 ID 显示新版图像。[图像来源](../assets/portraits/art-direction.md)
+0.2.4 市场发行包沿用项目绘制的 24 幅技能肖像和九幅物件画，全部内嵌于 Web 客户端。升级后，历史卡片会按保存的肖像 ID 显示发行包里的图像。需要沿用 PDF 头像时，可使用保留的 0.2.3 本地安装包。[图标绘制记录](../assets/portraits/art-direction.md)
 
 `src/core/portraits.ts` 先用 `guest.name` 找物件，再用 `guest.anchor` 中的原文匹配。两者都无法确定物件时，返回所属角色的肖像。自定义角色在注册时解析肖像 ID，新消息用 `visual.portrait` 保存该选择。旧消息缺少肖像 ID 时，渲染器仍可用已有的角色 ID 和保存的名字选图。`src/renderer/portraits.ts` 将这些 ID 映射到随包内嵌的 JPEG。历史回放也使用本地规则，无需调用模型或请求图片服务。[头像 ID 与匹配顺序](voice-catalog.zh.md#头像库)

@@ -120,10 +120,14 @@ async function voice(voiceId, content, check) {
 }
 
 try {
-  const pack = process.env.DSH_TARBALL || join(world, execFileSync('npm', ['pack', '--silent', '--pack-destination', world], {
-    cwd: project, encoding: 'utf8',
-  }).trim().split('\n').at(-1))
-  execFileSync(cli, ['plugin', '--profile', 'web', 'add', resolve(pack)], {
+  let installSpec = process.env.DSH_INSTALL_SPEC
+  if (!installSpec) {
+    const pack = process.env.DSH_TARBALL || join(world, execFileSync('npm', ['pack', '--silent', '--pack-destination', world], {
+      cwd: project, encoding: 'utf8',
+    }).trim().split('\n').at(-1))
+    installSpec = resolve(pack)
+  }
+  execFileSync(cli, ['plugin', '--profile', 'web', 'add', installSpec], {
     env, cwd: world, timeout: 180000, stdio: 'pipe',
   })
   await writeFile(overlay, JSON.stringify([{ id: 'workspace-controller', config: { documentsDirectory: join(world, 'Documents') } }]))

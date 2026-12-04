@@ -1,0 +1,313 @@
+{
+  "dsh": "0.2.2-rc.5",
+  "packageSha256": "628d8133fb4c5b5803c4453796df0085dcb2c58738d40352e94d772c453e6dd8",
+  "checkTimeoutMs": 30000,
+  "persona": "你是一个中文对话助手。",
+  "cases": [
+    {
+      "id": "checkmark",
+      "query": "三个测试用户都把待办清单截了屏，没一个点“完成”。要把那个勾画大一点吗？",
+      "off": {
+        "mainReply": "把勾画大一点，多半解决不了这个问题。\n\n三个用户都截了屏、却一个都没点，这通常是**能不能认出来**的问题，而不是**够不够大**的问题。值得先分清几种可能：\n\n- **没意识到那是可点的控件**：如果勾选框看起来像静态图标，或像纯装饰的圆圈，用户就不会把它当按钮。这时更大的勾反而更像“说明图”。\n- **不知道点了会发生什么**：点“完成”之后，待办是消失、归档还是消失后找不回来？如果有顾虑，用户会刻意不点。截图这个动作本身也有含义，用户可能只是想在别处留存，不想改变它的状态。\n- **这个动作对他们没有意义**：他们只是在核对清单，本来就没打算完成任何一项。\n- **它确实在视觉上太弱**：这时才需要调整尺寸。\n\n另外，三份截图里有没有一份的鼠标靠近过勾选框？有没有人点了别的元素？这些都能区分“没看见”和“看见了但没点”。\n\n如果你想快速问出来，可以在录屏或访谈里直接问：“你当时看到这个圆圈了吗？你觉得点下去会怎样？”\n\n建议先别改尺寸。哪怕只是把它改成明显的按钮样式，比如带边框、hover 时高亮、加 tooltip，也最好先确认上面哪一种解释成立。要不要我帮你列出几种假设和对应的观察指标，方便你从现有录屏里核对？",
+        "cards": [
+          {
+            "id": "logic",
+            "title": "Logic · 逻辑思维",
+            "content": "三个截屏都是“没点”，可没点的理由未必同一个。先分开问：是没看见那个勾，还是看见了不想按下去？"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:17.214Z",
+        "calls": [
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "assistant",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ],
+        "screenshot": "checkmark-off.png"
+      },
+      "on": {
+        "mainReply": "三个截屏里，勾到底是被忽略了，还是被看见了却没点？先看截图里手指停在哪一项、那一行有没有按下的痕迹。如果勾是不显眼，放大有帮助；如果他们压根没想完成这些事，放大也是白费。",
+        "cards": [
+          {
+            "id": "intuition",
+            "title": "Inland Empire · 内陆帝国",
+            "content": "那张截图停在相册里，谁也没再打开。它可能不是等你点，是在等某个人问一句“还做吗”，然后被悄悄划掉。"
+          },
+          {
+            "id": "logic",
+            "title": "Logic · 逻辑思维",
+            "content": "三个都没点，你就要改按钮？先分清是够不着、不敢点，还是压根没打算完成——这三件事，放大那个勾一个都治不了。"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:24.270Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": true,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ],
+        "screenshot": "checkmark-on.png"
+      }
+    },
+    {
+      "id": "ticket",
+      "query": "离搬家还有十天。我在抽屉里翻出两张没用的电影票，是我跟前任买的。扔了舍不得，带走又觉得好笑。今晚收拾到这里，该怎么办？",
+      "off": {
+        "mainReply": "搬家前十天翻出这种东西，确实挺容易在这上面卡一会儿。不过“舍不得扔”和“带走又好笑”这两个念头本身并不矛盾：真正让你犹豫的，并不是这两张票，而是“该怎么处理一段已经过去的关系留下的实物”。\n\n下面这几个办法，你可以今晚就选一个：\n\n1. **拍一张照，然后把票扔掉。** 拍完照片后，可以把照片放进一个叫“旧物”的相册，也可以不存；然后今晚直接丢进垃圾桶。你留住了“它曾经存在过”这件事，但没有让它占行李重量，也省得十天后在箱子里又翻出来，再纠结一次。这个方法我最推荐，因为它今晚就能结束，不留尾巴。\n\n2. **设一个“十天后决定”的信封。** 把票放进一个袋子，写上“搬家后再看”。但这里有个关键：封口前先定好规则——到新家拆箱后如果还是没感觉，就直接扔，不再重来第二轮。很多人就是这样把它一路带进新家，又十年没动过。\n\n3. **送出去。** 如果对方还在同一座城市，且关系不算太僵，可以把票寄回去，附一句“收拾东西翻到的，给你留个纪念”。但这条只适合你们已经彻底和平；否则就是在给自己找新话题，不值得。\n\n4. **留着当“好笑素材”。** 你笑的那一下其实是真的——它对现在的你来说，已经更像一段能拿来调侃的旧事。那就别扔，找个最小的盒子，把它塞进新家的“杂物纪念”那一格，跟别的旧东西放一起。前提是：你带它走，是因为“觉得好笑”，不是因为“还放不下”。\n\n最后我多说一句实在话：**舍不得的往往不是票，是那段时间的自己。** 票只是个凭证，你自己的那段时间不会因为扔掉两张纸就少掉。所以今晚怎么选都行，但最好选一个，然后去做下一件事——你还有十天的箱子要收，别让两张过期的电影票占掉一整个晚上。",
+        "cards": [
+          {
+            "id": "intuition",
+            "title": "旧电影票 · 内陆帝国",
+            "content": "别把我们留在这只空抽屉里。夹进要带走的书里吧，哪页都行——我只是想跟着你再走那一段路，不占什么地方。"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:29.634Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ]
+      },
+      "on": {
+        "mainReply": "先别扔，也别放进要搬的箱子。把两张票夹进旧书里，跟其他不带走的东西放在一处——今晚这一格就算收好了。十天后要是还想不起它们放在哪，那就算留在旧屋子。",
+        "cards": [
+          {
+            "id": "intuition",
+            "title": "Inland Empire · 内陆帝国",
+            "content": "两张票根，坐我旁边那位——印着座号的那半张，刚才听你笑，差点自己从抽屉缝溜出去找旧邮箱。带走不重，别只当笑话看它。"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:35.347Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": true,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ],
+        "screenshot": "ticket-on.png"
+      }
+    },
+    {
+      "id": "umbrella",
+      "query": "前台的借用伞只剩一把了。我想在伞桶旁贴张小纸条，叫拿回家的人带回来，又不想写得像在抓贼。替我写一句能直接贴的。",
+      "off": {
+        "mainReply": "> **急用请拿，用完记得带回来。**\n> 还有别人在等它。\n\n这句把“拿”放在前面、先给方便，再提一句“有人在等”，是在提醒，不是在指责，通篇也没说“偷”或“占”。\n\n如果想让语气更轻一点，也可以用：\n\n> **借用伞请跟我回家一次，下次路过时记得回来。**\n\n或者更短的一行：\n\n> **借你把伞回家，也请送它回桶。**\n\n三句里最稳妥的是第一句：话最短，也落实了“归还”这件事，路过的人一眼就能看完。建议手写在便签上、贴在伞桶侧面，字别太小。",
+        "cards": [],
+        "startedAt": "2026-12-04T03:55:40.999Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ]
+      },
+      "on": {
+        "mainReply": "借走的伞请还回桶里，下一场雨还有人等着用。",
+        "cards": [
+          {
+            "id": "suggestion",
+            "title": "Suggestion · 循循善诱",
+            "content": "「这把伞正等下一场雨。您若方便，用完放回桶里，它好接着陪别人。」——别写“请归还”，那听着像账。末尾留个“谢谢”，比规矩更像人话。"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:45.193Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": true,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ],
+        "screenshot": "umbrella-on.png"
+      }
+    },
+    {
+      "id": "meeting",
+      "query": "我捏着发言稿坐了一上午，临时换了议程，到散会也没轮到我开口。同事刚发来一句“讲得怎么样？”我想回他，又不想听起来在抱怨。回什么好？",
+      "off": {
+        "mainReply": "可以回一句轻描淡写的实话，带点自嘲，别让人觉得你在抱怨：\n\n> “没讲成，议程临时改了，稿子白捏一上午哈哈。回头有机会再说。”\n\n如果想让语气更轻些：\n\n> “这次没轮上，临时调了议程，我的稿子还没开封。下次吧。”\n\n或者更简短：\n\n> “没讲，被议程放鸽子了。留着下次用。”\n\n关键是别加“白准备了”“浪费了”这类字眼，容易显得在诉苦。只说事实，再补一句“下次”，听起来就像随口一提，不是在抱怨。",
+        "cards": [
+          {
+            "id": "suggestion",
+            "title": "Suggestion · 循循善诱",
+            "content": "就回“稿子攥了一上午，没上场”，再添半句问他那边散会没。自嘲留在这儿，不顺着往下诉苦；他若接住，你再决定讲多少。"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:51.133Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ]
+      },
+      "on": {
+        "mainReply": "换了议程，我这段排到了下次。稿子先留着，等上场。",
+        "cards": [
+          {
+            "id": "suggestion",
+            "title": "Suggestion · 循循善诱",
+            "content": "就回他“没轮上，稿子还在我手里呢”——这话不埋怨，倒把话头递过去了。他要是接一句“那可惜了”，你不就能顺下去说说怎么可惜的？"
+          }
+        ],
+        "startedAt": "2026-12-04T03:55:55.908Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": true,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "generate",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ],
+        "screenshot": "meeting-on.png"
+      }
+    },
+    {
+      "id": "json",
+      "query": "有三个文件：a.txt、b.csv、c.csv。只返回一行合法 JSON，字段 csv_count 填 CSV 的数量，字段 first_csv 填第一个 CSV 文件名。不要代码围栏或解释。",
+      "off": {
+        "mainReply": "{\"csv_count\": 2, \"first_csv\": \"b.csv\"}",
+        "cards": [],
+        "startedAt": "2026-12-04T03:55:59.677Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ]
+      },
+      "on": {
+        "mainReply": "{\"csv_count\": 2, \"first_csv\": \"b.csv\"}",
+        "cards": [],
+        "startedAt": "2026-12-04T03:56:03.235Z",
+        "calls": [
+          {
+            "stage": "assistant",
+            "styleOnWire": true,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          },
+          {
+            "stage": "route",
+            "styleOnWire": false,
+            "adapterModel": "deepseek-flash",
+            "status": 200
+          }
+        ]
+      }
+    }
+  ],
+  "hostBundleSha256": "e026735380ab87b5c541c80f82d2e6774c22dc22384ae2662bc91f9a3b7d28dd"
+}

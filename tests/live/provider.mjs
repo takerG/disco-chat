@@ -1,5 +1,5 @@
 /**
- * Optional evaluation-only bridge for an existing DeepSeek Harness 0.1.0-rc.6 installation.
+ * Optional evaluation-only bridge for a locally configured DeepSeek Harness installation.
  * The official adapter owns credential resolution and authenticated HTTPS to DeepSeek.
  * This process accepts text-only Messages calls on a random loopback path.
  */
@@ -12,21 +12,29 @@ import { pathToFileURL } from 'node:url'
 const packages = process.argv[2]
 if (!packages) throw new Error('Usage: node tests/live/provider.mjs /path/to/existing/node_modules/@deepseek-ai')
 const root = resolve(packages)
-for (const pkg of ['dsh-llm', 'dsh-llm-deepseek', 'dsh-credentials-local']) {
+const { version } = JSON.parse(await readFile(join(root, 'dsh-llm/package.json'), 'utf8'))
+if (!['0.1.0-rc.6', '0.2.2-rc.5'].includes(version)) throw new Error('Unsupported bridge adapter version: ' + version)
+const modern = version === '0.2.2-rc.5'
+const adapter = modern ? 'dsh-llm-deepseek-api-key' : 'dsh-llm-deepseek'
+for (const pkg of ['dsh-llm', adapter, 'dsh-credentials-local']) {
   const manifest = JSON.parse(await readFile(join(root, pkg, 'package.json'), 'utf8'))
-  if (manifest.name !== '@deepseek-ai/' + pkg || manifest.version !== '0.1.0-rc.6') {
-    throw new Error('This bridge was verified with @deepseek-ai/' + pkg + '@0.1.0-rc.6')
+  if (manifest.name !== '@deepseek-ai/' + pkg || manifest.version !== version) {
+    throw new Error('This bridge was verified with @deepseek-ai/' + pkg + '@' + version)
   }
 }
 const load = name => import(pathToFileURL(join(root, name, 'lib/index.js')))
 const [{ Context }, { default: credentials }, llm, official] = await Promise.all(
-  ['cordis', 'dsh-credentials-local', 'dsh-llm', 'dsh-llm-deepseek'].map(load),
+  ['cordis', 'dsh-credentials-local', 'dsh-llm', adapter].map(load),
 )
 const ctx = new Context()
 await ctx.plugin(credentials, { watch: false })
 await ctx.plugin(llm.LlmRuntime)
-await ctx.plugin(official, { baseURL: 'https://api.deepseek.com', thinking: 'disabled', reasoningEffort: 'off' })
-const model = 'deepseek-v4-flash'
+const model = modern ? 'deepseek-flash' : 'deepseek-v4-flash'
+await ctx.plugin(official, {
+  baseURL: modern ? 'https://api.deepseek.com/anthropic' : 'https://api.deepseek.com',
+  thinking: 'disabled', reasoningEffort: 'off',
+  ...(modern ? { models: [{ id: model, inputModalities: ['text'] }] } : {}),
+})
 const prefix = '/' + randomUUID()
 
 function textBlocks(input) {

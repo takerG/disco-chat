@@ -26,7 +26,7 @@
 | Turn 取消和模型选择 | `ctx.on('agent/pre-step', ({agent,turn,signal,modelSelection}, next) => next())` 提前取得同一 Turn 的 AbortSignal 和模型路由。正常 `turn/end` 后已发起的检定可以在原位置完成。新 Turn、取消、会话关闭和插件卸载都会终止过期工作。 | `packages/core/agent/src/runtime-types.ts`、`packages/core/agent-loop/src/agent.ts` |
 | 上下文 | `session.deriveMessages()` 取得宿主派生历史。从触发消息之前，只选最近六条公开的真实用户/助手文本，每条最多 600 个字符。主动检定在命令发生时取上下文。 | `packages/core/session/src/index.ts`、`packages/core/session/README.md` |
 | 辅助模型请求 | `ctx.llm.prepareCall(config, signal, configure?)` 复用所选 provider 和 model。`call.stream({...call.config, system, messages, purpose, signal})` 输出异步 chunks。用 `BlockAssembler` 只取成功结束的完整文本。注册两个 purpose，输入使用 request-only 用户文本。 | `packages/llm/llm/src/{index,types,assembler}.ts`、`packages/session/session-title-llm/src/index.ts` |
-| 数据最小化 | 额外请求只带本插件提示、有限对话与必要角色信息。省略工具集和可选 `sessionId`。官方 DeepSeek 日志扩展可依据该 ID 附加完整会话记录，真实传输测试检查了辅助请求不含该字段诱发的 `dsh_session_log`。主助手请求不受此插件改写。 | `packages/session/session-log-deepseek/src/index.ts`、`packages/llm/llm/src/types.ts` |
+| 数据最小化 | 额外请求只带本插件提示、有限对话与必要角色信息。省略工具集和可选 `sessionId`。官方 DeepSeek 日志扩展可依据该 ID 附加完整会话记录，真实传输测试检查了辅助请求不含该字段诱发的 `dsh_session_log`。卡片文本仅保存在插件自己的历史中。 | `packages/session/session-log-deepseek/src/index.ts`、`packages/llm/llm/src/types.ts` |
 | 主动命令 | `ctx.commands.register({name, description, input, handler})`。DSH 在调用 handler 前写 `command/run`，在结束时写 `command/done`。通过 `commandId` 关联真实命令与 seq。`agent.model.current()`、`ctx.agents.turnBoundaryOf(session).lastTurn` 可用于恢复后的主动检定。命令本身不会启动宿主模型回合。 | `packages/interaction/commands/src/{index,types}.ts`、`packages/core/agent/src/{index,model-selection}.ts` |
 | 角色数据与并发 | `await ctx.storageDomain.open(defineDomain(...))` 使用 `inner_voices` 域、schemaVersion 1、per-record 布局。单个会话记录校验失败时恢复该会话的默认状态。整个存储域无法打开时只记录固定错误码并跳过本插件初始化，宿主仍可启动。启用状态、等级、次数、冷却、调用计数及已经展示的观点按会话保存。对同一会话的首次创建和后续读改写共用一条写队列。宿主确认持久化后才返回角色卡片。 | `packages/storage/storage-domain/src/{index,spec,domain}.ts`、`packages/bundle/base/cordis.patch.yml` |
 | Chat 布局和顺序 | `ConversationNodeDefinition.match/start/update/buildViewNode` 按真实 `user/message` 或 `/voices check` 的 `command/run` 定位。采用 `anchorSeq = seq + 0.1`、`groupTree: 'turn'`、`visibility: 'visible'`。同一触发点内的每个角色是具有稳定 ID 的独立卡片。默认工作详情折叠时也可见。 | `packages/client/ui-goal/src/client/goal-command-input.ts`、`packages/client/ui-chat/src/client/contract/group-tree.ts`、`packages/client/ui-chat/src/client/chat/ChatView.module.css` |
@@ -68,3 +68,12 @@ Web 组件通过 `ctx.sessions.binding(sessionId).eventSource` 观察已完成�
 0.2.4 市场发行包沿用项目绘制的 24 幅技能肖像和九幅物件画，全部内嵌于 Web 客户端。升级后，历史卡片会按保存的肖像 ID 显示发行包里的图像。需要沿用 PDF 头像时，可使用保留的 0.2.3 本地安装包。[图标绘制记录](../assets/portraits/art-direction.md)
 
 `src/core/portraits.ts` 先用 `guest.name` 找物件，再用 `guest.anchor` 中的原文匹配。两者都无法确定物件时，返回所属角色的肖像。自定义角色在注册时解析肖像 ID，新消息用 `visual.portrait` 保存该选择。旧消息缺少肖像 ID 时，渲染器仍可用已有的角色 ID 和保存的名字选图。`src/renderer/portraits.ts` 将这些 ID 映射到随包内嵌的 JPEG。历史回放也使用本地规则，无需调用模型或请求图片服务。[头像 ID 与匹配顺序](voice-catalog.zh.md#头像库)
+
+
+## v0.2.5 主回复风格
+
+宿主在每次主模型步骤组装系统提示时传入 `agent`、`scope` 和 `modelSelection`。插件通过可选的 `systemPrompt` 服务注册一个独立的 `section`，将固定的风格说明与宿主 persona 组合。会话原有的模型、工具、审批及回答格式继续由宿主管理。该段只含写作说明；卡片仍由独立的路由及生成请求产生。主回复风格本身增加一段输入，不产生额外模型调用。[宿主调用](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/core/agent-loop/src/agent.ts#L300) · [系统提示注册与组装](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/core/system-prompt/src/index.ts)
+
+以前的卡片截图是在一个指定简短作答、设置了 `complete: true` 的验收 persona 中录制的。DSH 最终只保留标记为完整的系统提示段。此次主回复对照使用可组合的中文 persona，开关两组共用同一设置。DeepSeek 适配器在已有对话中可保留首次系统提示，并以历史中的新系统消息更新有效提示。切换 `/voices off` 后从下一次主请求起生效，已生成的文字照常保留。[提示快照](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/core/agent-loop/src/runtime-context.ts#L99) · [DeepSeek 消息序列化](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/llm/llm-deepseek/src/serialize.ts#L106)
+
+缺少 `systemPrompt` 服务时仍可使用卡片；显式完整 persona 的用户可在其配置中选择可组合模式。[宿主 persona 实现](https://github.com/deepseek-ai/deepseek-harness/blob/9c2670d3bce5275e0d1610272958121af87787bb/packages/preset/persona/src/index.ts) · [原文分析和验收](main-reply-style.zh.md)

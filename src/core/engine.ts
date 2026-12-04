@@ -44,6 +44,10 @@ export class VoicesEngine {
     return this.store.read(sessionId).events[seq]?.messages ?? []
   }
 
+  isEnabled(sessionId: string): boolean {
+    return this.store.read(sessionId).enabled ?? this.config.enabled
+  }
+
   private enabledRoles(state: SessionState): Persona[] {
     if (!(state.enabled ?? this.config.enabled)) return []
     return [...this.registry.values()].filter(v => effectiveSettings(v, state, this.config).enabled)

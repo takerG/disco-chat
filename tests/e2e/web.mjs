@@ -145,6 +145,7 @@ try {
   await say('Hello')
   assert.equal(await cards().count(), 0)
   assert.equal(auxiliaryCalls().length, 0)
+  assert.equal(provider.calls.findLast(call => call.kind === 'assistant')?.hasMainReplyStyle, true)
   await say('重构整个架构之前，我们应验证哪些关键假设？')
   await voice('logic', viewpoints.logic, /Passive check/)
   const latest = historyReads.at(-1)
@@ -201,6 +202,7 @@ try {
   await command('level logic 8')
   await command('off')
   await say('现有架构需要怎样的对照实验才能验证收益？')
+  assert.equal(provider.calls.findLast(call => call.kind === 'assistant')?.hasMainReplyStyle, false)
   assert.equal(auxiliaryCalls().length, 3)
   const originalSession = await page.locator('[data-conversation-session]').getAttribute('data-conversation-session')
   await page.goto('about:blank')
@@ -267,6 +269,7 @@ try {
   assert.equal(await cards().count(), 1, 'malformed model JSON fails open')
   assert.ok(auxiliaryCalls().every(call => !call.hasTools && !call.hasSessionLog && call.userMessageCount === 1), 'auxiliary requests must be tool-free and contain no DSH session log')
   assert.ok(provider.calls.filter(call => call.kind === 'assistant').every(call => !call.containsGeneratedVoice))
+  assert.ok(provider.calls.filter(call => call.kind !== 'assistant').every(call => !call.hasMainReplyStyle))
   console.log('PASS · concurrent sessions, turn cancellation, malformed output, tool-free auxiliary requests, main context isolation')
 
   await command('reset')

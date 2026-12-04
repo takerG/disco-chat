@@ -23,6 +23,7 @@ const generation = z.strictObject({
 /** Also consumed by the Cordis profile loader. Each malformed persona is handled by the registry. */
 export const Config = z.strictObject({
   enabled: z.boolean().default(true),
+  mainReplyStyle: z.boolean().default(true),
   locale: z.enum(['auto', 'zh', 'en']).default('auto'),
   checks: checks.prefault({}),
   generation: generation.prefault({}),

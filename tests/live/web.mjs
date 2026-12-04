@@ -8,11 +8,16 @@ import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
 
-const [casesPath, tarball, outputPath] = process.argv.slice(2)
-if (!outputPath) throw new Error('Usage: node tests/live/web.mjs CASES.json PLUGIN.tgz OUTPUT_DIR')
+const [casesPath, tarball, outputPath, mode] = process.argv.slice(2)
+const mainStyleAB = mode === '--main-style-ab'
+assert.ok(!mode || mainStyleAB, 'unknown evaluation mode')
+if (!outputPath) throw new Error('Usage: node tests/live/web.mjs CASES.json PLUGIN.tgz OUTPUT_DIR [--main-style-ab]')
 const cases = JSON.parse(await readFile(casesPath, 'utf8'))
 assert.ok(Array.isArray(cases) && cases.length && cases.every(c => /^[a-zA-Z0-9_-]+$/.test(c.id) && typeof c.query === 'string' && c.query.trim()))
 assert.equal(new Set(cases.map(c => c.id)).size, cases.length)
+const scenarios = mainStyleAB ? cases.flatMap(item => [false, true].map(enabled => ({
+  ...item, id: item.id + (enabled ? '-on' : '-off'), mainReplyStyle: enabled,
+}))) : cases
 const out = resolve(outputPath)
 const cli = process.env.DSH_BIN || 'dsh'
 const dshVersion = execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim()
@@ -50,6 +55,7 @@ const relay = createServer(async (req, res) => {
     const kind = /Inner Voices\s*\/\s*Route/i.test(system) ? 'route' : /Inner Voices\s*\/\s*Generate/i.test(system) ? 'generate' : 'assistant'
     const toolCount = body.tools?.length ?? 0
     obs = { kind, requestedModel: body.model, toolCount, startedAt: new Date().toISOString() }
+    if (mainStyleAB) obs.hasMainStyle = system.includes('Inner Voices / Main Reply')
     current?.calls.push(obs)
     if (toolCount) throw new Error('Live evaluation rejected advertised tools: ' + body.tools.map(tool => tool.name).join(', '))
     const headers = { 'content-type': 'application/json', 'x-api-key': loopback ? 'isolated-loopback' : process.env.DEEPSEEK_API_KEY }
@@ -69,7 +75,7 @@ const relay = createServer(async (req, res) => {
         if (event.content_block?.type === 'tool_use' || event.delta?.stop_reason === 'tool_use') throw new Error('Unsolicited tool output blocked')
         if (event.type === 'message_start') obs.reportedModel = event.message?.model
         if (event.type === 'message_stop') obs.complete = true
-        if (kind !== 'assistant' && modelText.length < 32768) {
+        if ((mainStyleAB || kind !== 'assistant') && modelText.length < 32768) {
           if (event.type === 'content_block_start' && event.content_block?.type === 'text') modelText += event.content_block.text ?? ''
           if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') modelText += event.delta.text ?? ''
         }
@@ -84,6 +90,7 @@ const relay = createServer(async (req, res) => {
     }
     buffered += decoder.decode()
     if (buffered) forward(buffered)
+    if (kind === 'assistant' && mainStyleAB) obs.reply = modelText
     if (kind !== 'assistant') {
       try {
         const result = JSON.parse(modelText.replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi, ''))
@@ -178,6 +185,19 @@ async function recordCase(item) {
     if (!res.ok) throw new Error('role history HTTP ' + res.status)
     return res.json()
   }, { sessionId: row.sessionId, seq: String(anchor.seq) })
+  if (mainStyleAB) {
+    const assistantCalls = row.calls.filter(call => call.kind === 'assistant')
+    assert.equal(assistantCalls.length, 1, 'exactly one main model call per turn')
+    assert.equal(assistantCalls[0].hasMainStyle, item.mainReplyStyle, 'main style on the wire')
+    assert.ok(row.calls.filter(call => call.kind !== 'assistant').every(call => !call.hasMainStyle), 'auxiliary and main prompts stay separate')
+    const message = events.findLast(event => event.type === 'assistant/message')?.data.message
+    row.mainReplyStyle = item.mainReplyStyle
+    row.mainReply = message?.content.filter(block => block.type === 'text').map(block => block.text).join('')
+    assert.ok(row.mainReply?.trim(), 'main reply missing')
+    assert.equal(row.mainReply, assistantCalls[0].reply, 'saved main reply matches streamed model output')
+    delete assistantCalls[0].reply
+    await conversation().locator('[data-chat-flow-kind="assistant-step"]').last().waitFor({ state: 'visible' })
+  }
   const cards = conversation().locator('[data-inner-voice]')
   await wait(async () => {
     if (await cards.count() !== row.messages.length) return false
@@ -188,7 +208,15 @@ async function recordCase(item) {
     id: node.dataset.innerVoice, title: node.getAttribute('aria-label'), content: node.querySelector('[data-inner-voice-content]').textContent,
   })))
   assert.deepEqual(row.visible.map(({ id, content }) => ({ id, content })), row.messages.map(message => ({ id: message.voiceId, content: message.content })))
-  if (row.messages.length) await cards.first().scrollIntoViewIfNeeded()
+  if (mainStyleAB) {
+    const step = conversation().locator('[data-chat-flow-kind="assistant-step"]').last()
+    const replyBox = await step.boundingBox()
+    const cardBox = row.messages.length ? await cards.first().boundingBox() : null
+    const top = Math.min(replyBox.y, cardBox?.y ?? replyBox.y)
+    const height = Math.max(900, Math.ceil(replyBox.y + replyBox.height - top) + 350)
+    await page.setViewportSize({ width: 1440, height: Math.min(height, 2000) })
+    await step.scrollIntoViewIfNeeded()
+  } else if (row.messages.length) await cards.first().scrollIntoViewIfNeeded()
   else if (row.hostOutcome === 'completed') {
     await conversation().locator('[data-chat-flow-kind="assistant-step"]').last().waitFor({ state: 'visible' })
   }
@@ -227,7 +255,7 @@ try {
   browser = await chromium.launch(process.env.CHROME_CHANNEL ? { channel: process.env.CHROME_CHANNEL } : {})
   // A command-only Session can still be considered blank by Web's New Session action.
   // A fresh profile for every case guarantees isolation for both ordinary and active checks.
-  for (const item of cases) {
+  for (const item of scenarios) {
     const root = join(world, item.id)
     await mkdir(root)
     const env = { PATH: process.env.PATH, HOME: process.env.HOME, DSH_HOME: join(root, '.dsh'),
@@ -237,10 +265,13 @@ try {
     const patch = [
       { id: 'workspace-controller', config: { documentsDirectory: join(root, 'Documents') } },
       { id: 'preset-standard', config: { id: 'standard', order: 1, plugins: [{ id: 'persona', name: '@deepseek-ai/dsh-persona',
-        config: { prefix: '你是一个对话助手。请用文字简短回答用户的问题。', complete: true, includeRuntimeContext: false } }] } },
+        config: mainStyleAB
+          ? { prefix: '你是一个中文对话助手。', includeRuntimeContext: false }
+          : { prefix: '你是一个对话助手。请用文字简短回答用户的问题。', complete: true, includeRuntimeContext: false } }] } },
       { id: 'tool-working-directory', disabled: true }, { id: 'session-title-llm', disabled: true },
       { id: 'session-log-deepseek', disabled: true },
-      { id: 'inner-voices', config: { locale: 'zh', generation: { timeoutMs }, debug: { enabled: true } } },
+      { id: 'inner-voices', config: { locale: 'zh', generation: { timeoutMs }, debug: { enabled: true },
+        ...(mainStyleAB ? { mainReplyStyle: item.mainReplyStyle } : {}) } },
     ]
     const overlay = join(root, 'evaluation.json')
     await writeFile(overlay, JSON.stringify(patch))

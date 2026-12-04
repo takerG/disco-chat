@@ -25,18 +25,20 @@ unset DSH_LIVE_BASE_URL
 node tests/live/web.mjs tests/live/cases.json "$eval_dir/$tarball" "$out"
 ```
 
-## 通过已登录的旧版 DSH 运行
+## 通过本机 DSH 的官方适配器运行
 
-本次实测采用这个入口。需要已安装的官方 `0.1.0-rc.6` 模型和凭据包，以及其能使用的 DeepSeek API key。以下 macOS 命令以系统沙箱保护旧 profile 的文件，模型调用由旧版 DSH 官方适配器直接发往 `https://api.deepseek.com/chat/completions`。桥接程序绑定本机随机端口和随机路径，以 `deepseek-v4-flash`、关闭思考模式转发纯文本请求。实际安装和运行 Inner Voices 的 Web 宿主仍是 `0.2.2-rc.5`。
+桥接程序在回环地址的随机路径接收纯文本请求，由官方适配器解析本机已配置的凭据并直连 DeepSeek。请使用与凭据文档格式匹配的 DSH 包。最初的 12 条卡片验收使用 `0.1.0-rc.6`、`deepseek-v4-flash` 和 Chat Completions；主回复对照使用 `0.2.2-rc.5`、`deepseek-flash` 和官方 Messages 接口。二者均关闭思考模式；安装插件、运行对话的 Web 宿主为 `0.2.2-rc.5`。以下 macOS 命令将已有 DSH 配置目录设为只读。
 
 ```sh
 (
   set -e
+  adapter_packages="$eval_dir/host/node_modules/@deepseek-ai"  # 0.2.2-rc.5
+  # 旧格式凭据请选对应安装的包，如 "$HOME/.dsh/profiles/node_modules/@deepseek-ai"。
   trap 'kill "$bridge_pid" 2>/dev/null || true' EXIT
   /usr/bin/sandbox-exec \
     -p "(version 1)(allow default)(deny file-write* (subpath \"$HOME/.dsh\"))" \
     "$(command -v node)" tests/live/provider.mjs \
-    "$HOME/.dsh/profiles/node_modules/@deepseek-ai" > "$eval_dir/endpoint" &
+    "$adapter_packages" > "$eval_dir/endpoint" &
   bridge_pid=$!
   while [ ! -s "$eval_dir/endpoint" ]; do
     kill -0 "$bridge_pid" || exit 1
@@ -60,3 +62,13 @@ node tests/live/web.mjs tests/live/cases.json "$eval_dir/$tarball" "$out"
 ```sh
 node tests/live/report.mjs "$out" docs
 ```
+
+## 主回复风格对照
+
+使用上述宿主和模型连接，追加 `--main-style-ab`。每个 query 在两个干净的 DSH Web profile 中各运行一次，分别关闭和开启 `mainReplyStyle`。两边使用相同的可组合中文 persona「你是一个中文对话助手。」；早期卡片验收的「简短回答」设置只在原来的 12 例模式生效。
+
+```sh
+node tests/live/web.mjs tests/live/main-style-cases.json "$eval_dir/$tarball" "$out" --main-style-ab
+```
+
+每个 `*-off.json`、`*-on.json` 的 `mainReply` 是会话中实际保存的主回复，脚本将其与模型的文本流逐字比对。`visible` 是当次卡片，`calls[].hasMainStyle` 是各模型请求实际发送的系统提示是否含主回复风格段。每个分支还保留 Web 截图。产品决策、电影票取舍和借伞纸条供人工对读，另有一条在最后一轮才加入的生活对话，检验主回复能否分清已经发生和从未发生的事；最后一例核对单行 JSON。模型采样可能让两侧触发不同的技能。
